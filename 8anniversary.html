@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE MUSE → THE MUSEUM — 8th Anniversary 8-Bit RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Prompt:wght@300;400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================================================
+       MINIMAL AESTHETIC 8-BIT PIXEL ART THEME
+       Palette: Deep Midnight (#0c0e17), Slate (#161a26), Cream (#e6e2d8),
+                Champagne Gold (#dbb674), Dusty Rose (#d48c99), Mist Cyan (#78c7d4),
+                Crimson (#c94a58)
+       ======================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0c0e17;
+      color: #e6e2d8;
+      font-family: 'Prompt', sans-serif;
+      overflow: hidden;
+    }
+
+    .font-px { font-family: 'Press Start 2P', monospace; }
+    .font-silk { font-family: 'Silkscreen', monospace; }
+
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Crisp Minimal 8-bit Panels */
+    .px-panel {
+      background-color: rgba(18, 22, 34, 0.94);
+      border: 2px solid #2e3447;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .px-panel-gold {
+      background-color: rgba(18, 22, 34, 0.96);
+      border: 2px solid #dbb674;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(219, 182, 116, 0.14);
+    }
+
+    .px-panel-danger {
+      background-color: rgba(24, 14, 20, 0.96);
+      border: 2px solid #c94a58;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    /* 8-bit Minimal Buttons */
+    .px-btn {
+      background-color: #1c2233;
+      border: 2px solid #3c455e;
+      color: #e6e2d8;
+      box-shadow: 0 3px 0 #090b12;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+    }
+    .px-btn:hover {
+      background-color: #252d42;
+      border-color: #dbb674;
+    }
+    .px-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090b12;
+    }
+
+    .px-btn-gold {
+      background-color: #dbb674;
+      border: 2px solid #f4deb3;
+      color: #0c0e17;
+      font-weight: 600;
+      box-shadow: 0 3px 0 #6e562d;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .px-btn-gold:hover { filter: brightness(1.06); }
+    .px-btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6e562d;
+    }
+
+    /* Cinema Letterbox Bars */
+    .letterbox-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      background-color: #07080d;
+      z-index: 25;
+      transition: height 0.4s ease;
+      pointer-events: none;
+    }
+    .letterbox-on .letterbox-bar { height: 7%; }
+
+    /* Subtle Blink */
+    @keyframes blinkPx {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+    .blink-px { animation: blinkPx 1s steps(2, start) infinite; }
+
+    /* Quiz Choice Styles */
+    .quiz-opt {
+      background-color: #171c2b;
+      border: 2px solid #2e3447;
+      color: #e6e2d8;
+      text-align: left;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #dbb674;
+      background-color: #22293d;
+    }
+    .quiz-opt.opt-correct {
+      border-color: #6cc48c;
+      background-color: rgba(108, 196, 140, 0.18);
+      color: #d9f7e3;
+    }
+    .quiz-opt.opt-wrong {
+      border-color: #c94a58;
+      background-color: rgba(201, 74, 88, 0.2);
+      color: #ffd6db;
+    }
+
+    /* D-Pad Buttons */
+    .dpad-btn {
+      background-color: rgba(22, 26, 38, 0.85);
+      border: 2px solid #3c455e;
+      color: #e6e2d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .dpad-btn:active, .dpad-btn.pressed {
+      background-color: #dbb674;
+      border-color: #f4deb3;
+      color: #0c0e17;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center w-screen h-screen bg-[#0c0e17] overflow-hidden">
+
+  <!-- ======================================================================
+       MAIN GAME STAGE CONTAINER
+       ====================================================================== -->
+  <div id="gameWrapper" class="relative w-full h-full max-w-[1040px] max-h-[680px] flex flex-col items-center justify-center p-2 sm:p-4">
+
+    <!-- Top Minimal 8-Bit HUD Bar -->
+    <div id="hudTop" class="w-full flex items-center justify-between gap-2 mb-2 px-panel px-3 py-2 z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 8-bit Location Icon SVG -->
+        <svg class="w-4 h-4 shrink-0 text-[#dbb674]" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">
+          <rect x="3" y="0" width="2" height="1"/><rect x="2" y="1" width="4" height="1"/><rect x="1" y="2" width="6" height="1"/>
+          <rect x="1" y="3" width="6" height="4"/><rect x="3" y="5" width="2" height="2" fill="#0c0e17"/>
+        </svg>
+        <div class="min-w-0">
+          <div id="hudRoom" class="font-silk text-[11px] sm:text-xs text-[#dbb674] truncate">THE MUSE · ห้อง 1706</div>
+          <div id="hudQuest" class="text-[11px] sm:text-xs text-[#cfc8b8] truncate">ตื่นนอนยามเที่ยงคืน...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Exhibit Progress Counter -->
+        <div id="hudCounterWrap" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-[#0c0e17] border border-[#2e3447]">
+          <svg class="w-3.5 h-3.5 text-[#78c7d4]" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">
+            <rect x="0" y="1" width="8" height="6"/><rect x="1" y="2" width="6" height="4" fill="#0c0e17"/>
+            <rect x="2" y="4" width="2" height="2" fill="#dbb674"/><rect x="4" y="3" width="2" height="3" fill="#d48c99"/>
+          </svg>
+          <span id="hudCounter" class="font-silk text-[11px] text-[#e6e2d8]">0/8</span>
+        </div>
+
+        <!-- Batch Media Loader Button (6 Videos + 1 Plant Photo) -->
+        <button type="button" onclick="document.getElementById('batchMediaInput').click()" class="px-btn px-2 py-1 text-[10px] sm:text-[11px] flex items-center gap-1.5" title="โหลดไฟล์คลิป 6 คลิป และรูปต้นไม้จากเครื่อง">
+          <svg class="w-3.5 h-3.5 text-[#dbb674]" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">
+            <rect x="0" y="1" width="3" height="1"/><rect x="0" y="2" width="8" height="5"/>
+            <rect x="1" y="3" width="6" height="3" fill="#0c0e17"/><rect x="2" y="4" width="4" height="1" fill="#dbb674"/>
+          </svg>
+          <span id="hudMediaCount" class="font-silk">คลิป 0/7</span>
+        </button>
+        <input id="batchMediaInput" type="file" multiple accept="video/*,image/*" class="hidden" onchange="VideoPlayer.loadBatchFiles(this.files)" />
+
+        <!-- Sound Toggle Button -->
+        <button id="btnAudioToggle" type="button" onclick="AudioEngine.toggleMute()" class="px-btn px-2 py-1 flex items-center justify-center" title="เปิด/ปิดเสียง">
+          <svg id="iconAudioOn" class="w-4 h-4 text-[#dbb674]" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">
+            <rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/>
+            <rect x="5" y="2" width="1" height="4"/><rect x="7" y="1" width="1" height="6"/>
+          </svg>
+          <svg id="iconAudioOff" class="hidden w-4 h-4 text-[#c94a58]" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">
+            <rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/>
+            <rect x="5" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="2"/><rect x="7" y="2" width="1" height="1"/>
+            <rect x="5" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Canvas Viewport (16:9 Aspect Ratio) -->
+    <div id="stageContainer" class="relative w-full flex-1 min-h-0 flex items-center justify-center bg-[#07080d] border-2 border-[#2e3447] overflow-hidden">
+      <canvas id="gameCanvas" width="640" height="360" class="w-full h-full object-contain pixelated block"></canvas>
+
+      <!-- Cinema Letterbox Bars -->
+      <div class="letterbox-bar top-0"></div>
+      <div class="letterbox-bar bottom-0"></div>
+
+      <!-- Chase Alert Banner -->
+      <div id="chaseBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-panel-danger px-3 py-1.5 flex items-center gap-2 pointer-events-none">
+        <span class="w-2.5 h-2.5 bg-[#c94a58] inline-block blink-px"></span>
+        <span id="chaseBannerText" class="font-silk text-[11px] sm:text-xs text-[#ffd6db]">ALERT! วิ่งหนีโจรแจ็ค!</span>
+      </div>
+
+      <!-- Floating Interaction Prompt -->
+      <button id="interactHint" type="button" onclick="Game.handleAction()" class="hidden absolute bottom-3 right-3 z-30 px-panel-gold px-3 py-1.5 flex items-center gap-2 cursor-pointer">
+        <span class="font-silk text-[10px] bg-[#dbb674] text-[#0c0e17] px-1.5 py-0.5 font-bold">E / SPACE</span>
+        <span id="interactHintText" class="text-xs text-[#e6e2d8]">สำรวจ</span>
+      </button>
+
+      <!-- Toast Notification (Never use alert!) -->
+      <div id="toastBox" class="hidden absolute top-3 right-3 z-50 px-panel-gold px-3 py-1.5 text-xs text-[#e6e2d8] pointer-events-none"></div>
+
+      <!-- ==================================================================
+           DIALOGUE OVERLAY (32x32 PIXEL PORTRAIT + TYPEWRITER)
+           ================================================================== -->
+      <div id="dialogueOverlay" onclick="Dialogue.advance()" class="hidden absolute inset-x-0 bottom-0 z-40 p-2.5 sm:p-4 cursor-pointer">
+        <div class="px-panel-gold w-full max-w-[680px] mx-auto p-3 sm:p-4 flex items-start gap-3">
+          <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-[#0c0e17] border-2 border-[#dbb674] p-0.5">
+            <canvas id="portraitCanvas" width="32" height="32" class="w-full h-full pixelated block"></canvas>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="dlgSpeaker" class="font-silk text-xs sm:text-sm text-[#dbb674]">เหนือ</span>
+              <span class="font-silk text-[9px] text-[#8c8375] blink-px">SPACE / CLICK ▼</span>
+            </div>
+            <p id="dlgText" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed min-h-[2.6rem]"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           8-BIT PLAQUE CLOSE-UP MODAL (THE MUSE -> THE MUSEUM)
+           ================================================================== -->
+      <div id="plaqueModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#07080d]/75">
+        <div class="px-panel-gold w-full max-w-[440px] p-5 sm:p-6 text-center flex flex-col items-center gap-3.5">
+          <div class="font-silk text-[10px] tracking-widest text-[#8c8375]">SECRET PLAQUE · ROOM 1706</div>
+          <div class="w-full py-4 px-3 bg-[#0c0e17] border-2 border-[#dbb674]">
+            <div id="plaqueTitle" class="font-px text-lg sm:text-2xl tracking-wider text-[#dbb674] transition-all duration-500">THE MUSE</div>
+            <div id="plaqueSub" class="text-[11px] sm:text-xs text-[#cfc8b8] mt-2">หอพักเดอะมิวส์ · ห้อง 1706</div>
+          </div>
+          <p id="plaqueDesc" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed"></p>
+          <button id="plaqueBtn" type="button" onclick="Game.advancePlaque()" class="px-btn-gold px-5 py-2 text-xs sm:text-sm mt-1">
+            แตะป้ายสีทอง
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           EXHIBIT MEDIA MODAL (9:16 VIDEO / GIFT PHOTO / 8-BIT CAMERA)
+           ================================================================== -->
+      <div id="videoModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-[#07080d]/85">
+        <div class="px-panel-gold w-full max-w-[640px] max-h-full p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4 overflow-y-auto">
+
+          <!-- 9:16 Media Stage -->
+          <div class="relative w-[170px] sm:w-[205px] aspect-[9/16] shrink-0 bg-[#07080d] border-2 border-[#dbb674] overflow-hidden flex items-center justify-center">
+            <video id="artRealVideo" class="hidden w-full h-full object-cover" playsinline controls></video>
+            <img id="artRealImage" class="hidden w-full h-full object-cover" alt="Anniversary Exhibit" />
+            <canvas id="artProcCanvas" width="90" height="160" class="w-full h-full object-cover pixelated block"></canvas>
+
+            <!-- Mode Badge -->
+            <div id="videoModeBadge" class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 bg-[#0c0e17]/85 border border-[#2e3447] font-silk text-[8px] text-[#dbb674]">
+              8-BIT PREVIEW
+            </div>
+
+            <!-- Paused Badge -->
+            <div id="videoPausedBadge" class="hidden absolute inset-0 z-10 flex items-center justify-center bg-[#07080d]/55">
+              <span class="font-silk text-xs text-[#dbb674] px-2.5 py-1 bg-[#0c0e17] border border-[#dbb674]">PAUSED</span>
+            </div>
+
+            <!-- 8-Bit Camera Frame & 3-2-1 Countdown Overlay -->
+            <div id="cameraOverlayFrame" class="hidden absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-2">
+              <div class="flex items-center justify-between">
+                <span class="font-silk text-[8px] bg-[#0c0e17]/85 text-[#dbb674] px-1.5 py-0.5 border border-[#dbb674]">8-BIT CAM</span>
+                <span id="camBadgeRight" class="font-silk text-[8px] bg-[#c94a58] text-[#fffaf0] px-1.5 py-0.5 blink-px">REC</span>
+              </div>
+
+              <div id="camCountdownWrap" class="hidden flex items-center justify-center">
+                <div class="w-14 h-14 bg-[#0c0e17]/80 border-2 border-[#dbb674] flex items-center justify-center">
+                  <span id="camCountdownText" class="font-px text-2xl text-[#dbb674]">3</span>
+                </div>
+              </div>
+
+              <div class="bg-[#0c0e17]/88 border border-[#dbb674] py-1 px-1.5 text-center">
+                <div class="text-[11px] font-medium text-[#dbb674]">สุขสันต์วันครบรอบ</div>
+                <div class="font-silk text-[8px] text-[#d48c99]">8TH ANNIVERSARY</div>
+              </div>
+            </div>
+
+            <!-- Shutter Flash -->
+            <div id="camFlash" class="hidden absolute inset-0 z-30 bg-[#fffaf0] pointer-events-none transition-opacity duration-300"></div>
+
+            <!-- Camera Fallback Error Box -->
+            <div id="cameraErrorBox" class="hidden absolute inset-0 z-30 bg-[#0c0e17]/95 p-3 flex flex-col items-center justify-center text-center gap-2">
+              <div class="font-silk text-[10px] text-[#d48c99]">CAMERA UNAVAILABLE</div>
+              <p class="text-[11px] text-[#cfc8b8] leading-snug">ไม่สามารถเปิดกล้องได้ ใช้โหมดถ่ายภาพคู่ 8-Bit แทนได้นะ!</p>
+              <button type="button" onclick="VideoPlayer.startFallbackCamera()" class="px-btn-gold px-2.5 py-1 text-[11px]">
+                ใช้ภาพ 8-Bit แทน
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Info & Controls Panel -->
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="artIndexBadge" class="font-silk text-[10px] text-[#78c7d4]">EXHIBIT 01 / 08</span>
+              </div>
+              <h2 id="artTitle" class="font-px text-sm sm:text-base text-[#dbb674] leading-snug">THE FEAST</h2>
+              <div id="artSubtitle" class="text-xs text-[#d48c99] mt-0.5">สายกินตัวจริง</div>
+              <p id="artDesc" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed mt-2.5"></p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <!-- Procedural Preview Playback Row -->
+              <div id="procControlRow" class="flex items-center gap-2 bg-[#0c0e17] border border-[#2e3447] px-2 py-1.5">
+                <button id="btnPlayPause" type="button" onclick="VideoPlayer.togglePlay()" class="px-btn px-2 py-0.5 font-silk text-[9px]">PAUSE</button>
+                <div class="flex-1 h-2 bg-[#1c2233] border border-[#2e3447] overflow-hidden">
+                  <div id="procProgressBar" class="h-full bg-[#dbb674]" style="width: 0%;"></div>
+                </div>
+                <span id="procTimeLabel" class="font-silk text-[9px] text-[#8c8375]">00:00</span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnPickSingleMedia" type="button" onclick="document.getElementById('singleMediaInput').click()" class="px-btn px-3 py-1.5 text-[11px] flex-1">
+                  เลือกไฟล์คลิปจากเครื่อง
+                </button>
+                <input id="singleMediaInput" type="file" accept="video/*,image/*" class="hidden" onchange="VideoPlayer.loadSingleFile(this.files)" />
+
+                <button id="btnRetakePhoto" type="button" onclick="VideoPlayer.retakeCameraPhoto()" class="hidden px-btn px-3 py-1.5 text-[11px] flex-1">
+                  ถ่ายใหม่ (3-2-1)
+                </button>
+
+                <button id="btnCloseVideoModal" type="button" onclick="VideoPlayer.close()" class="px-btn-gold px-4 py-1.5 text-xs flex-1">
+                  ชมเสร็จแล้ว
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           INTERROGATION 10-QUESTION QUIZ OVERLAY (DOCKED AT BOTTOM)
+           ================================================================== -->
+      <div id="quizOverlay" class="hidden absolute inset-x-0 bottom-0 z-40 flex justify-center p-2 sm:p-2.5 pointer-events-none">
+        <div class="px-panel-danger pointer-events-auto w-full max-w-[660px] p-2.5 sm:p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2 border-b border-[#3c242c] pb-1.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-silk text-[9px] sm:text-[10px] text-[#c94a58] tracking-widest">INTERROGATION · ห้ามพลาดครบ 3 ครั้ง!</span>
+              <span id="quizProgress" class="font-silk text-[10px] sm:text-xs text-[#dbb674]">QUESTION 1 / 10</span>
+            </div>
+            <!-- 8-bit Pixel Hearts -->
+            <div id="quizHeartsWrap" class="flex items-center gap-1.5 shrink-0"></div>
+          </div>
+
+          <div id="quizQuestion" class="text-xs sm:text-sm font-medium text-[#e6e2d8] leading-snug"></div>
+
+          <div id="quizOptions" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
+
+          <div id="quizFeedback" class="min-h-[1rem] text-[11px] sm:text-xs text-[#d48c99]"></div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           HAPPY ENDING SUMMARY OVERLAY
+           ================================================================== -->
+      <div id="endingOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#07080d]/45">
+        <div class="px-panel-gold w-full max-w-[460px] p-5 sm:p-6 text-center flex flex-col items-center gap-3.5">
+          <div class="font-silk text-[10px] tracking-widest text-[#d48c99]">THE MUSE → THE MUSEUM</div>
+          <h1 class="font-px text-sm sm:text-base text-[#dbb674] leading-relaxed">HAPPY 8TH ANNIVERSARY</h1>
+          <p class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed">
+            ขอบคุณนะเหนือที่อยู่ข้างๆ ชินมาตลอด 8 ปี<br />
+            ไม่ว่าจะมีเรื่องป่วนหรือเรื่องสนุกแค่ไหน พิพิธภัณฑ์ความทรงจำของเราจะยังเปิดต้อนรับเราสองคนตลอดไป
+          </p>
+
+          <!-- Stats Grid -->
+          <div class="w-full grid grid-cols-3 gap-2 py-2.5 px-2 bg-[#0c0e17] border border-[#2e3447]">
+            <div>
+              <div class="font-silk text-[9px] text-[#8c8375]">EXHIBITS</div>
+              <div id="statExhibits" class="font-silk text-sm text-[#78c7d4] mt-0.5">8/8</div>
+            </div>
+            <div>
+              <div class="font-silk text-[9px] text-[#8c8375]">CHASE TIME</div>
+              <div id="statChase" class="font-silk text-sm text-[#dbb674] mt-0.5">0.0s</div>
+            </div>
+            <div>
+              <div class="font-silk text-[9px] text-[#8c8375]">QUIZ</div>
+              <div id="statQuiz" class="font-silk text-sm text-[#d48c99] mt-0.5">0/10</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="Game.restart()" class="px-btn-gold px-6 py-2 text-xs sm:text-sm mt-1">
+            เล่นใหม่อีกครั้ง (REPLAY)
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Controls Bar (Desktop Hint + Mobile Touch D-Pad) -->
+    <div class="w-full flex items-center justify-between gap-2 mt-2 px-1 shrink-0">
+      <div class="hidden sm:flex items-center gap-3 text-[11px] text-[#8c8375]">
+        <span><b class="font-silk text-[#dbb674]">WASD / ARROWS</b> เดิน</span>
+        <span><b class="font-silk text-[#dbb674]">SPACE / E</b> สำรวจ / คุย</span>
+      </div>
+
+      <!-- Mobile Touch Controls (always accessible on touch / small screens) -->
+      <div class="flex sm:hidden w-full items-center justify-between px-2 py-1">
+        <div class="grid grid-cols-3 gap-1 w-[114px]">
+          <div></div>
+          <button type="button" class="dpad-btn w-9 h-9" data-dir="up" aria-label="Up">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><rect x="3" y="1" width="2" height="2"/><rect x="2" y="3" width="4" height="2"/><rect x="1" y="5" width="6" height="2"/></svg>
+          </button>
+          <div></div>
+          <button type="button" class="dpad-btn w-9 h-9" data-dir="left" aria-label="Left">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="2"/><rect x="3" y="2" width="2" height="4"/><rect x="5" y="1" width="2" height="6"/></svg>
+          </button>
+          <button type="button" class="dpad-btn w-9 h-9" data-dir="down" aria-label="Down">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><rect x="1" y="1" width="6" height="2"/><rect x="2" y="3" width="4" height="2"/><rect x="3" y="5" width="2" height="2"/></svg>
+          </button>
+          <button type="button" class="dpad-btn w-9 h-9" data-dir="right" aria-label="Right">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="6"/><rect x="3" y="2" width="2" height="4"/><rect x="5" y="3" width="2" height="2"/></svg>
+          </button>
+        </div>
+
+        <button type="button" onclick="Game.handleAction()" class="px-btn-gold w-20 h-12 font-silk text-xs">
+          ACTION
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================================
+       GAME ENGINE & DATA SCRIPT
+       ======================================================================== -->
+  <script>
+    'use strict';
+
+    /* ========================================================================
+       1. CONSTANTS, EXHIBITS (8 POSITIONS) & 10 INTERROGATION QUESTIONS
+       ======================================================================== */
+    const TILE = 16;
+    const DORM_COLS = 12, DORM_ROWS = 9;
+    const MUS_COLS = 22, MUS_ROWS = 16;
+
+    // 8 Anniversary Exhibits in The Museum
+    // Phase 1: View 6 of 8 (Exhibits 1-6 videos) -> Blackout & Heist!
+    // Phase 2 (Post-Rescue): Shin walks Nuea to view Exhibits 7 (Plant Gift) & 8 (8-bit Camera)
+    const ARTWORKS = [
+      {
+        id: 1, tx: 3, ty: 2, kind: 'wall', mediaType: 'video',
+        file: 'the eating.MOV', matchKeys: ['eating', 'feast', '1'],
+        title: 'THE FEAST', subtitle: 'สายกินตัวจริง',
+        desc: 'รวมช็อตตระเวนกินตั้งแต่ซูชิสายพานยันหมูกระทะกับของหวาน ไม่ว่าจะร้านไหนแค่มีของอร่อยตรงหน้า เหนือก็ยิ้มแก้มปริตลอดเลย'
+      },
+      {
+        id: 2, tx: 9, ty: 2, kind: 'wall', mediaType: 'video',
+        file: 'the reading.MOV', matchKeys: ['reading', 'study', '2'],
+        title: 'THE STUDY', subtitle: 'โหมดเด็กเรียนตั้งใจ',
+        desc: 'ช่วงนั่งอ่านหนังสือ ติวข้อสอบด้วยกันตามคาเฟ่กับห้องสมุด มีทั้งโหมดจริงจัง โหมดง่วง และโหมดแอบบ่น แต่ก็ผ่านมาด้วยกันได้ทุกเทอม'
+      },
+      {
+        id: 3, tx: 4, ty: 7, kind: 'pedestal', mediaType: 'video',
+        file: 'The travel.MOV', matchKeys: ['travel', 'journey', '3'],
+        title: 'THE JOURNEY', subtitle: 'ตะลอนเที่ยวทุกพิกัด',
+        desc: 'ทริปเที่ยวด้วยกันตั้งแต่ตู้เกม ปั่นเป็ด ตกปลา ไปจนถึงเดินเล่นต่างประเทศ เป็นช่วงเวลาที่เหนื่อยหน่อยแต่สนุกมากทุกทริป'
+      },
+      {
+        id: 4, tx: 17, ty: 7, kind: 'pedestal', mediaType: 'video',
+        file: 'the vet.MOV', matchKeys: ['vet', 'farm', '4'],
+        title: 'THE FARM', subtitle: 'ชีวิตหมอสัตว์สายลุย',
+        desc: 'เบื้องหลังลุคชุดกาวน์กับชุดสครับตอนออกฟาร์ม ดูแลทั้งม้า วัว น้องหมา แกะแครอท — เท่และเก่งมากเวลาได้ทำในสิ่งที่ชอบ'
+      },
+      {
+        id: 5, tx: 4, ty: 11, kind: 'pedestal', mediaType: 'video',
+        file: 'the work.MOV', matchKeys: ['work', 'craft', '5'],
+        title: 'THE CRAFT', subtitle: 'สายลุยทุกงาน',
+        desc: 'ตั้งแต่แล็บ ผ่าตัด ฉีดวัคซีนลูกเจี๊ยบ ยันเข้าครัว Work & Travel ด้วยกัน ทำงานหนักแค่ไหนก็ยังมีมุกตลกให้หัวเราะได้ตลอด'
+      },
+      {
+        id: 6, tx: 17, ty: 11, kind: 'pedestal', mediaType: 'video',
+        file: 'The zoo.MOV', matchKeys: ['zoo', '6'],
+        title: 'THE ZOO', subtitle: 'สวนสัตว์และแก๊งน้องๆ',
+        desc: 'วันที่ไปตะลุยสวนสัตว์และอควาเรียม เจอนก เจอปลา และให้อาหารน้องๆ เต็มไปหมด เห็นเหนือสนุกกับสัตว์ทุกตัวเลย'
+      },
+      {
+        id: 7, tx: 12, ty: 2, kind: 'wall', mediaType: 'image',
+        file: 'plant.jpg', matchKeys: ['plant', 'tree', 'gift', '7'],
+        title: 'THE GIFT', subtitle: 'ขอบคุณสำหรับต้นไม้วันครบรอบ',
+        desc: 'ขอบคุณสำหรับต้นไม้วันครบรอบนะเหนือ ชินชอบมากเลย จะดูแลรดน้ำให้โตดีๆ เหมือนความสัมพันธ์ของเราสองคนเลยนะ'
+      },
+      {
+        id: 8, tx: 15, ty: 2, kind: 'wall', mediaType: 'camera',
+        file: '', matchKeys: [],
+        title: 'THE MASTERPIECE', subtitle: 'สุขสันต์วันครบรอบ',
+        desc: 'ผลงานชิ้นสุดท้ายที่เด็ดที่สุดในพิพิธภัณฑ์นี้... มองกล้องแล้วยิ้มกว้างๆ นับ 3-2-1 แล้วแขวนภาพของเราไว้ตรงนี้กัน!'
+      }
+    ];
+
+    // Exact 10 Interrogation Questions
+    const QUESTIONS = [
+      {
+        q: '1. ร้านไหนที่ชินคิดว่างานสบายที่สุดใน Work and Travel?',
+        opts: ['Galley hatch', 'Five thai', 'Mcdonald', 'Hoaty’s'],
+        correct: 2
+      },
+      {
+        q: '2. เราไปฝึกงานด้วยกันที่แรกที่ไหน?',
+        opts: ['คลินิคน้ำปิง', 'ปงยั้งม้า', 'คลินิคเพทเฟรนด์', 'สวนสัตว์เชียงใหม่'],
+        correct: 0
+      },
+      {
+        q: '3. ชินชอบกินอะไรในร้านหมูทะ?',
+        opts: ['สามชั้น', 'สันคอ', 'สันนอก', 'สันขวาน'],
+        correct: 1
+      },
+      {
+        q: '4. ชินเคยเรียนดนตรีชนิดใด?',
+        opts: ['กลองชุด', 'กีตาร์', 'เปียโน', 'ไวโอลิน'],
+        correct: 0
+      },
+      {
+        q: '5. ห้อง 1706 เป็นห้องสไตล์อะไร?',
+        opts: ['carara white', 'muji', 'carara pink', 'carabao pink'],
+        correct: 1
+      },
+      {
+        q: '6. ปีนี้ครบรอบกี่ปี?',
+        opts: ['6', '7', '8', '9'],
+        correct: 2
+      },
+      {
+        q: '7. แอพที่ชินใช้เยอะที่สุดในหนึ่งวัน?',
+        opts: ['Tiktok', 'Instagram', 'Facebook', 'Claude'],
+        correct: 0
+      },
+      {
+        q: '8. ชินเป็น MBTI อะไร?',
+        opts: ['ENFJ', 'ESAN', 'ENFP', 'INFJ'],
+        correct: 2
+      },
+      {
+        q: '9. ชินชอบตัวละครอะไร?',
+        opts: ['Buzz light year', 'Spiderman', 'monchichi', 'หมีเนย'],
+        correct: 1
+      },
+      {
+        q: '10. แม่ชินเลขบัตรประชาชนอะไร?',
+        opts: ['1-5099-00412-88-1', '3-5001-01928-44-7', '1-1007-02849-12-3', '3-1022-00774-51-9'],
+        correct: -1 // ข้อสุดท้ายตอบยังไงก็ผิด!
+      }
+    ];
+
+    // Helper: Toggle overlays safely so nothing ever gets stuck
+    function setOverlay(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (show) {
+        el.classList.remove('hidden');
+        el.style.display = '';
+        el.style.pointerEvents = '';
+      } else {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+        el.style.pointerEvents = 'none';
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      setOverlay('toastBox', true);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => setOverlay('toastBox', false), 2600);
+    }
+
+    /* ========================================================================
+       2. 8-BIT MULTI-CHANNEL AUDIO ENGINE (WEB AUDIO API)
+       ======================================================================== */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let muted = false;
+      let duckFactor = 1.0;
+      let currentTrack = null;
+      let bgmTimer = null;
+      let step = 0;
+
+      const N = {
+        C3:130.8, D3:146.8, Eb3:155.6, E3:164.8, F3:174.6, Fs3:185.0, G3:196.0, Ab3:207.7, A3:220.0, Bb3:233.1, B3:246.9,
+        C4:261.6, Cs4:277.2, D4:293.7, Eb4:311.1, E4:329.6, F4:349.2, Fs4:370.0, G4:392.0, Ab4:415.3, A4:440.0, Bb4:466.2, B4:493.9,
+        C5:523.3, Cs5:554.4, D5:587.3, Eb5:622.3, E5:659.3, F5:698.5, Fs5:740.0, G5:784.0, Ab5:830.6, A5:880.0, Bb5:932.3, B5:987.8,
+        C6:1046.5
+      };
+
+      const TRACKS = {
+        // 1. หอพัก The Muse (Muji Midnight Music Box)
+        dorm: {
+          ms: 340, leadType: 'triangle', leadVol: 0.024, harmType: 'sine', harmVol: 0.014, bassType: 'triangle', bassVol: 0.018,
+          lead: [N.E5,0,N.G5,0, N.A5,0,N.G5,N.E5, N.D5,0,N.E5,0, N.C5,0,0,0],
+          harm: [N.C5,0,0,0,    N.F5,0,0,0,      N.B4,0,0,0,    N.G4,0,0,0],
+          bass: [N.C3,0,N.G3,0, N.F3,0,N.C4,0,   N.G3,0,N.D4,0, N.C3,0,N.G3,0],
+          drums:[]
+        },
+        // 2. ประตูลับเปิด (Mystical Arpeggio)
+        portal: {
+          ms: 175, leadType: 'triangle', leadVol: 0.026, harmType: 'sine', harmVol: 0.016, bassType: 'triangle', bassVol: 0.020,
+          lead: [N.C5,N.E5,N.G5,N.B5, N.C6,N.B5,N.G5,N.E5, N.D5,N.Fs5,N.A5,N.B5, N.G5,0,N.B5,0],
+          harm: [N.G4,0,N.C5,0,       N.E5,0,N.C5,0,       N.A4,0,N.D5,0,        N.B4,0,N.G5,0],
+          bass: [N.C3,0,0,0,          N.A3,0,0,0,          N.D3,0,0,0,           N.G3,0,0,0],
+          drums:[]
+        },
+        // 3. พิพิธภัณฑ์ The Museum (Warm Gallery Exploration)
+        museum: {
+          ms: 260, leadType: 'triangle', leadVol: 0.022, harmType: 'sine', harmVol: 0.015, bassType: 'triangle', bassVol: 0.020,
+          lead: [N.G4,N.C5,N.E5,0, N.D5,N.E5,N.G5,0, N.A5,N.G5,N.E5,N.D5, N.C5,0,N.G4,0],
+          harm: [N.E4,0,N.G4,0,    N.B4,0,N.D5,0,    N.C5,0,N.A4,0,       N.G4,0,N.E4,0],
+          bass: [N.C3,0,N.G3,0,    N.G3,0,N.D4,0,    N.F3,0,N.C4,0,       N.C3,0,N.G3,0],
+          drums:[]
+        },
+        // 4. เพลงรักหวานซึ้งช่วงดูวิดีโอความทรงจำ (Auto-ducks when real video plays audio)
+        video_ambient: {
+          ms: 300, leadType: 'triangle', leadVol: 0.025, harmType: 'sine', harmVol: 0.018, bassType: 'sine', bassVol: 0.022,
+          lead: [N.E5,0,N.D5,N.C5, N.G5,0,N.E5,0, N.A5,N.G5,N.F5,N.E5, N.D5,0,N.E5,0,
+                 N.C5,0,N.D5,N.E5, N.G5,0,N.A5,0, N.G5,N.E5,N.D5,N.C5, N.C5,0,0,0],
+          harm: [N.C5,0,0,0,       N.B4,0,0,0,    N.C5,0,N.A4,0,       N.B4,0,0,0,
+                 N.A4,0,0,0,       N.B4,0,0,0,    N.B4,0,N.G4,0,       N.E4,0,0,0],
+          bass: [N.C3,0,N.G3,0,    N.E3,0,N.B3,0, N.F3,0,N.C4,0,       N.G3,0,N.D4,0,
+                 N.A3,0,N.E4,0,    N.E3,0,N.B3,0, N.F3,0,N.G3,0,       N.C3,0,N.G3,0],
+          drums:[]
+        },
+        // 5. วิ่งหนีโจรแจ็ค (Fast Exciting Chase!)
+        chase: {
+          ms: 118, leadType: 'square', leadVol: 0.022, harmType: 'sawtooth', harmVol: 0.014, bassType: 'square', bassVol: 0.026,
+          lead: [N.E5,N.E5,N.G5,N.E5, N.A5,0,N.G5,N.Fs5, N.E5,N.D5,N.B4,N.D5, N.E5,0,N.B4,0],
+          harm: [N.B4,0,N.E5,0,       N.C5,0,N.B4,0,      N.G4,0,N.Fs4,0,      N.G4,0,N.B4,0],
+          bass: [N.E3,N.E3,N.B3,N.E3, N.C3,N.C3,N.G3,N.C3, N.D3,N.D3,N.A3,N.D3, N.E3,N.G3,N.B3,N.E3],
+          drums:['kick','hat','snare','hat', 'kick','kick','snare','hat']
+        },
+        // 6. ช่วงสอบสวน 10 ข้อ (Tense Interrogation)
+        quiz: {
+          ms: 148, leadType: 'square', leadVol: 0.018, harmType: 'triangle', harmVol: 0.016, bassType: 'triangle', bassVol: 0.028,
+          lead: [N.A4,0,N.C5,0, N.B4,N.A4,N.G4,0, N.A4,0,N.E5,0, N.Eb5,N.D5,N.C5,0],
+          harm: [N.E4,0,0,0,    N.G4,0,0,0,       N.F4,0,0,0,    N.E4,0,0,0],
+          bass: [N.A3,N.A3,0,N.E3, N.G3,N.G3,0,N.D3, N.F3,N.F3,0,N.C3, N.E3,N.E3,N.Ab3,N.E3],
+          drums:['kick','hat','hat','snare', 'kick','hat','snare','hat']
+        },
+        // 7. ชินพุ่งเข้ามาช่วย (Heroic Rescue!)
+        rescue: {
+          ms: 140, leadType: 'square', leadVol: 0.025, harmType: 'triangle', harmVol: 0.020, bassType: 'triangle', bassVol: 0.028,
+          lead: [N.G4,N.C5,N.E5,N.G5, N.A5,0,N.G5,0, N.F5,N.E5,N.D5,N.E5, N.G5,0,N.C6,0],
+          harm: [N.E4,0,N.C5,0,       N.F5,0,N.E5,0, N.D5,0,N.B4,0,       N.E5,0,N.G5,0],
+          bass: [N.C3,N.C3,N.G3,N.C3, N.F3,N.F3,N.C3,N.F3, N.G3,N.G3,N.D3,N.G3, N.C3,N.G3,N.C4,0],
+          drums:['kick','hat','snare','hat', 'kick','hat','snare','kick']
+        },
+        // 8. โจรยกปืนจ่อหัวนับถอยหลัง 3 วิ (Maximum Danger Tension!)
+        danger: {
+          ms: 90, leadType: 'sawtooth', leadVol: 0.025, harmType: 'square', harmVol: 0.018, bassType: 'square', bassVol: 0.032,
+          lead: [N.D5,N.Eb5,N.D5,N.A4, N.D5,N.F5,N.E5,N.D5, N.Eb5,N.E5,N.F5,N.Fs5, N.G5,N.Ab5,N.A5,N.Bb5],
+          harm: [N.A4,0,N.A4,0,        N.Bb4,0,N.Bb4,0,     N.B4,0,N.B4,0,        N.Cs5,0,N.D5,0],
+          bass: [N.D3,N.D3,N.D3,N.A3,  N.D3,N.D3,N.Eb3,N.D3, N.D3,N.D3,N.A3,N.D3, N.Eb3,N.E3,N.F3,N.Fs3],
+          drums:['kick','hat','snare','kick', 'kick','snare','kick','snare']
+        },
+        // 9. เพลงรักหวานซึ้ง (Post-Rescue Walk & Happy Ending)
+        romance: {
+          ms: 255, leadType: 'triangle', leadVol: 0.026, harmType: 'sine', harmVol: 0.018, bassType: 'triangle', bassVol: 0.022,
+          lead: [N.G5,0,N.E5,N.F5, N.G5,0,N.C6,0, N.A5,N.G5,N.F5,N.E5, N.D5,0,N.E5,0,
+                 N.F5,0,N.G5,N.A5, N.G5,0,N.E5,0, N.D5,N.E5,N.D5,N.C5, N.C5,0,0,0],
+          harm: [N.E5,0,N.C5,0,    N.E5,0,N.G5,0, N.F5,0,N.C5,0,       N.B4,0,N.G4,0,
+                 N.C5,0,N.F5,0,    N.E5,0,N.C5,0, N.B4,0,N.G4,0,       N.E4,0,0,0],
+          bass: [N.C3,0,N.G3,0,    N.E3,0,N.C4,0, N.F3,0,N.C4,0,       N.G3,0,N.D4,0,
+                 N.F3,0,N.C4,0,    N.C3,0,N.G3,0, N.G3,0,N.D4,0,       N.C3,0,N.G3,0],
+          drums:[]
+        }
+      };
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      }
+
+      function tone(freq, dur, type = 'triangle', vol = 0.03, slideTo = null, applyDuck = false) {
+        if (muted || !freq) return;
+        ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+          const v = Math.max(0.0001, vol * (applyDuck ? duckFactor : 1));
+          gain.gain.setValueAtTime(v, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function drum(kind, vol = 0.04, applyDuck = true) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const v = Math.max(0.0001, vol * (applyDuck ? duckFactor : 1));
+          if (kind === 'kick') {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+            g.gain.setValueAtTime(v * 1.4, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.13);
+          } else {
+            const len = kind === 'snare' ? Math.floor(ctx.sampleRate * 0.08) : Math.floor(ctx.sampleRate * 0.03);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(kind === 'snare' ? v : v * 0.6, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'snare' ? 0.08 : 0.03));
+            src.connect(g); g.connect(ctx.destination);
+            src.start(now);
+          }
+        } catch (e) {}
+      }
+
+      function playBGM(name) {
+        if (currentTrack === name && bgmTimer) return;
+        stopBGM();
+        const tr = TRACKS[name];
+        if (!tr) return;
+        currentTrack = name;
+        step = 0;
+        const tick = () => {
+          if (currentTrack !== name) return;
+          const i = step++;
+          const lNote = tr.lead[i % tr.lead.length];
+          const hNote = tr.harm[i % tr.harm.length];
+          const bNote = tr.bass[i % tr.bass.length];
+          const sec = tr.ms / 1000;
+          if (lNote) tone(lNote, sec * 0.9, tr.leadType, tr.leadVol, null, true);
+          if (hNote) tone(hNote, sec * 1.1, tr.harmType, tr.harmVol, null, true);
+          if (bNote) tone(bNote, sec * 0.85, tr.bassType, tr.bassVol, null, true);
+          if (tr.drums && tr.drums.length) {
+            const d = tr.drums[i % tr.drums.length];
+            if (d) drum(d, 0.032, true);
+          }
+        };
+        bgmTimer = setInterval(tick, tr.ms);
+      }
+
+      function stopBGM() {
+        if (bgmTimer) clearInterval(bgmTimer);
+        bgmTimer = null;
+        currentTrack = null;
+      }
+
+      return {
+        unlock: ensureCtx,
+        playBGM,
+        stopBGM,
+        setDuck(val) { duckFactor = val; },
+        toggleMute() {
+          muted = !muted;
+          document.getElementById('iconAudioOn').classList.toggle('hidden', muted);
+          document.getElementById('iconAudioOff').classList.toggle('hidden', !muted);
+        },
+        step: () => tone(190, 0.035, 'triangle', 0.012, 110),
+        interact: () => tone(660, 0.08, 'square', 0.025, 880),
+        chime: () => [523.3, 659.3, 784.0, 1046.5].forEach((n, i) => setTimeout(() => tone(n, 0.35, 'triangle', 0.038), i * 85)),
+        portal: () => [329.6, 440.0, 523.3, 659.3, 880.0].forEach((n, i) => setTimeout(() => tone(n, 0.42, 'sine', 0.04), i * 75)),
+        alarm: () => {
+          tone(720, 0.16, 'sawtooth', 0.04, 480);
+          setTimeout(() => tone(480, 0.2, 'sawtooth', 0.04, 720), 170);
+        },
+        correct: () => {
+          tone(523.3, 0.16, 'triangle', 0.045);
+          setTimeout(() => tone(659.3, 0.24, 'triangle', 0.045), 90);
+        },
+        wrong: () => {
+          tone(175, 0.2, 'sawtooth', 0.05, 85);
+          setTimeout(() => tone(120, 0.28, 'square', 0.045, 58), 110);
+        },
+        cockGun: () => {
+          drum('snare', 0.06, false);
+          tone(980, 0.05, 'square', 0.04, 420);
+          setTimeout(() => {
+            drum('hat', 0.07, false);
+            tone(1320, 0.06, 'square', 0.045, 620);
+          }, 120);
+        },
+        countdownTick: (num) => {
+          drum('kick', 0.09, false);
+          const pitch = num === 1 ? 880 : num === 2 ? 660 : 523.3;
+          tone(pitch, 0.18, 'square', 0.045, pitch * 1.12);
+          setTimeout(() => tone(110, 0.22, 'sawtooth', 0.04, 55), 40);
+        },
+        shutter: () => {
+          drum('snare', 0.07, false);
+          tone(1200, 0.06, 'square', 0.04, 300);
+          setTimeout(() => {
+            [523.3, 659.3, 784.0, 1046.5].forEach((n, i) => setTimeout(() => tone(n, 0.28, 'triangle', 0.04), i * 65));
+          }, 90);
+        },
+        hangArt: () => {
+          [392.0, 523.3, 659.3, 784.0, 1046.5].forEach((n, i) => setTimeout(() => tone(n, 0.45, 'triangle', 0.045), i * 100));
+        },
+        slash: () => tone(740, 0.22, 'square', 0.045, 140)
+      };
+    })();
+
+    /* ========================================================================
+       3. DETAILED 8-BIT PIXEL SPRITES & 32x32 CHARACTER PORTRAITS
+       ======================================================================== */
+    const PixelSprites = {
+      drawDitherRect(ctx, x, y, w, h, color, step = 2) {
+        ctx.fillStyle = color;
+        for (let py = y; py < y + h; py += step) {
+          for (let px = x + ((py / step) % 2 === 0 ? 0 : step / 2); px < x + w; px += step) {
+            ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+          }
+        }
+      },
+
+      // 16x24 Character Sprite (Nuea, Shin, Thief Jack, Guard)
+      drawChar(ctx, cx, cy, who, opts = {}) {
+        const moving = !!opts.moving;
+        const dir = opts.dir || 'down';
+        const time = opts.time || 0;
+        const tied = !!opts.tied;
+        const sc = opts.scale || 1;
+        const bob = moving ? Math.round(Math.abs(Math.sin(time * 11)) * 1.5) : 0;
+        const stride = moving ? Math.round(Math.sin(time * 11) * 2) : 0;
+
+        ctx.save();
+        ctx.translate(Math.round(cx), Math.round(cy));
+        ctx.scale(sc, sc);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.fillRect(-5, -1, 10, 3);
+
+        const y0 = -22 - bob;
+
+        if (who === 'heroine') {
+          // เหนือ (Nuea): Warm brown hair, cream cardigan, dusty rose scarf, dark skirt
+          ctx.fillStyle = '#3b2621'; // Back hair
+          ctx.fillRect(-5, y0 + 2, 10, 10);
+          ctx.fillStyle = '#241b24'; // Shoes & legs
+          ctx.fillRect(-3 + (tied ? 0 : stride), y0 + 18, 2, 4);
+          ctx.fillRect(1 - (tied ? 0 : stride), y0 + 18, 2, 4);
+          ctx.fillStyle = '#383d54'; // Skirt
+          ctx.fillRect(-4, y0 + 14, 8, 5);
+          ctx.fillStyle = '#ebe4d6'; // Cream Muji cardigan
+          ctx.fillRect(-4, y0 + 9, 8, 6);
+          // Dusty rose scarf
+          ctx.fillStyle = '#d48c99';
+          ctx.fillRect(-4, y0 + 8, 8, 2);
+          ctx.fillRect(dir === 'left' ? 1 : -3, y0 + 10, 2, 3 + (moving ? Math.round(Math.sin(time * 12)) : 0));
+          // Head & Face
+          ctx.fillStyle = '#f5d4bd';
+          ctx.fillRect(-4, y0 + 2, 8, 7);
+          ctx.fillStyle = '#3b2621'; // Bangs & hair top
+          ctx.fillRect(-5, y0, 10, 3);
+          ctx.fillRect(-5, y0 + 2, 2, 5);
+          ctx.fillRect(3, y0 + 2, 2, 5);
+          if (dir !== 'up') {
+            ctx.fillStyle = '#18141c';
+            const ex = dir === 'left' ? -3 : dir === 'right' ? 0 : -2;
+            ctx.fillRect(ex, y0 + 5, 1, 2);
+            ctx.fillRect(ex + 3, y0 + 5, 1, 2);
+            ctx.fillStyle = '#e89da8'; // Cute blush
+            ctx.fillRect(ex - 1, y0 + 7, 1, 1);
+            ctx.fillRect(ex + 4, y0 + 7, 1, 1);
+          }
+          if (tied) {
+            ctx.fillStyle = '#dbb674'; // Rope around torso
+            ctx.fillRect(-5, y0 + 11, 10, 1);
+            ctx.fillRect(-5, y0 + 13, 10, 1);
+          }
+        } else if (who === 'hero') {
+          // ชิน (Shin): Neat dark hair, navy minimalist jacket, white tee, beige pants
+          ctx.fillStyle = '#1d2230'; // Shoes
+          ctx.fillRect(-3 + stride, y0 + 19, 2, 3);
+          ctx.fillRect(1 - stride, y0 + 19, 2, 3);
+          ctx.fillStyle = '#cfc3b0'; // Beige pants
+          ctx.fillRect(-4, y0 + 15, 3, 5);
+          ctx.fillRect(1, y0 + 15, 3, 5);
+          ctx.fillStyle = '#25334d'; // Navy jacket
+          ctx.fillRect(-5, y0 + 8, 10, 7);
+          ctx.fillStyle = '#f0ece1'; // Inner white shirt
+          ctx.fillRect(-2, y0 + 9, 4, 6);
+          ctx.fillStyle = '#dbb674'; // Small gold collar pin
+          ctx.fillRect(-4, y0 + 10, 1, 1);
+          // Head
+          ctx.fillStyle = '#f2ceb4';
+          ctx.fillRect(-4, y0 + 2, 8, 7);
+          ctx.fillStyle = '#191a24'; // Styled dark hair
+          ctx.fillRect(-5, y0, 10, 3);
+          ctx.fillRect(-5, y0 + 2, 1, 4);
+          ctx.fillRect(4, y0 + 2, 1, 4);
+          ctx.fillRect(-2, y0 + 2, 3, 1);
+          if (dir !== 'up') {
+            ctx.fillStyle = '#14161f';
+            const ex = dir === 'left' ? -3 : dir === 'right' ? 0 : -2;
+            ctx.fillRect(ex, y0 + 5, 1, 2);
+            ctx.fillRect(ex + 3, y0 + 5, 1, 2);
+          }
+        } else if (who === 'boss') {
+          // โจรแจ็ค (Thief Jack): Black beanie, ski mask, crimson scarf, dark coat
+          ctx.fillStyle = '#0c0e17';
+          ctx.fillRect(-3 + stride, y0 + 18, 2, 4);
+          ctx.fillRect(1 - stride, y0 + 18, 2, 4);
+          ctx.fillStyle = '#1d2130';
+          ctx.fillRect(-5, y0 + 8, 10, 10);
+          ctx.fillStyle = '#c94a58'; // Crimson thief scarf
+          ctx.fillRect(-5, y0 + 8, 10, 2);
+          ctx.fillStyle = '#141722'; // Mask
+          ctx.fillRect(-4, y0 + 1, 8, 8);
+          ctx.fillStyle = '#0a0c12'; // Beanie
+          ctx.fillRect(-5, y0 - 1, 10, 3);
+          if (dir !== 'up') {
+            ctx.fillStyle = '#f2cfb6'; // Eye slit
+            ctx.fillRect(-3, y0 + 4, 6, 2);
+            ctx.fillStyle = '#c94a58'; // Menacing eyes
+            ctx.fillRect(-2, y0 + 4, 1, 2);
+            ctx.fillRect(1, y0 + 4, 1, 2);
+          }
+        } else {
+          // รปภ. พิพิธภัณฑ์ (Museum Guard)
+          ctx.fillStyle = '#141824';
+          ctx.fillRect(-3, y0 + 17, 2, 5);
+          ctx.fillRect(1, y0 + 17, 2, 5);
+          ctx.fillStyle = '#2d3b54';
+          ctx.fillRect(-5, y0 + 8, 10, 9);
+          ctx.fillStyle = '#dbb674'; // Gold badge
+          ctx.fillRect(1, y0 + 10, 2, 2);
+          ctx.fillStyle = '#f0c9ad';
+          ctx.fillRect(-4, y0 + 2, 8, 7);
+          ctx.fillStyle = '#1c2638'; // Guard cap
+          ctx.fillRect(-5, y0, 10, 3);
+          ctx.fillStyle = '#dbb674';
+          ctx.fillRect(-4, y0 + 2, 8, 1);
+          ctx.fillStyle = '#14161f';
+          ctx.fillRect(-2, y0 + 5, 1, 2);
+          ctx.fillRect(1, y0 + 5, 1, 2);
+        }
+
+        ctx.restore();
+      },
+
+      // 32x32 Character Portrait for Dialogue Box
+      drawPortrait(canvas, who, mood = 'neutral') {
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#0c0e17';
+        ctx.fillRect(0, 0, 32, 32);
+
+        // Soft minimal backdrop circle/block
+        ctx.fillStyle = who === 'boss' ? '#26141a' : who === 'hero' ? '#162033' : '#1b1d2b';
+        ctx.fillRect(2, 2, 28, 28);
+
+        if (who === 'heroine') {
+          ctx.fillStyle = '#3b2621'; ctx.fillRect(6, 5, 20, 20);
+          ctx.fillStyle = '#ebe4d6'; ctx.fillRect(7, 23, 18, 9);
+          ctx.fillStyle = '#d48c99'; ctx.fillRect(9, 21, 14, 4);
+          ctx.fillStyle = '#f5d4bd'; ctx.fillRect(9, 8, 14, 14);
+          ctx.fillStyle = '#3b2621'; ctx.fillRect(7, 4, 18, 6); ctx.fillRect(7, 8, 3, 12); ctx.fillRect(22, 8, 3, 12);
+          // Eyes
+          ctx.fillStyle = '#18141c';
+          if (mood === 'happy') {
+            ctx.fillRect(11, 14, 3, 1); ctx.fillRect(18, 14, 3, 1);
+          } else {
+            ctx.fillRect(12, 13, 2, 3); ctx.fillRect(18, 13, 2, 3);
+            ctx.fillStyle = '#fffaf0'; ctx.fillRect(12, 13, 1, 1); ctx.fillRect(18, 13, 1, 1);
+          }
+          // Blush
+          ctx.fillStyle = '#e89da8'; ctx.fillRect(10, 17, 2, 1); ctx.fillRect(20, 17, 2, 1);
+          // Mouth
+          ctx.fillStyle = '#a85a64';
+          if (mood === 'surprised' || mood === 'scared') ctx.fillRect(15, 18, 2, 2);
+          else if (mood === 'happy') { ctx.fillRect(14, 18, 4, 1); ctx.fillRect(15, 19, 2, 1); }
+          else ctx.fillRect(15, 18, 2, 1);
+        } else if (who === 'hero') {
+          ctx.fillStyle = '#25334d'; ctx.fillRect(6, 22, 20, 10);
+          ctx.fillStyle = '#f0ece1'; ctx.fillRect(12, 22, 8, 10);
+          ctx.fillStyle = '#f2ceb4'; ctx.fillRect(9, 8, 14, 14);
+          ctx.fillStyle = '#191a24'; ctx.fillRect(7, 4, 18, 6); ctx.fillRect(7, 8, 2, 8); ctx.fillRect(23, 8, 2, 8);
+          ctx.fillRect(11, 9, 4, 2);
+          ctx.fillStyle = '#14161f';
+          if (mood === 'happy') {
+            ctx.fillRect(11, 14, 3, 1); ctx.fillRect(18, 14, 3, 1);
+          } else {
+            ctx.fillRect(12, 13, 2, 3); ctx.fillRect(18, 13, 2, 3);
+          }
+          ctx.fillStyle = '#a86958';
+          ctx.fillRect(14, 18, 4, 1);
+        } else if (who === 'boss') {
+          ctx.fillStyle = '#1d2130'; ctx.fillRect(6, 22, 20, 10);
+          ctx.fillStyle = '#c94a58'; ctx.fillRect(8, 21, 16, 3);
+          ctx.fillStyle = '#141722'; ctx.fillRect(8, 6, 16, 16);
+          ctx.fillStyle = '#0a0c12'; ctx.fillRect(7, 3, 18, 5);
+          ctx.fillStyle = '#f2cfb6'; ctx.fillRect(10, 12, 12, 4);
+          ctx.fillStyle = '#c94a58'; ctx.fillRect(12, 13, 2, 2); ctx.fillRect(18, 13, 2, 2);
+          if (mood === 'smug') {
+            ctx.fillStyle = '#e6e2d8'; ctx.fillRect(14, 18, 5, 1);
+          }
+        } else {
+          ctx.fillStyle = '#2d3b54'; ctx.fillRect(6, 22, 20, 10);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(20, 25, 3, 3);
+          ctx.fillStyle = '#f0c9ad'; ctx.fillRect(9, 9, 14, 13);
+          ctx.fillStyle = '#1c2638'; ctx.fillRect(7, 4, 18, 6);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(8, 8, 16, 2);
+          ctx.fillStyle = '#14161f'; ctx.fillRect(12, 13, 2, 2); ctx.fillRect(18, 13, 2, 2);
+          ctx.fillStyle = '#8c5a4a'; ctx.fillRect(14, 18, 4, 1);
+        }
+      }
+    };
+
+    /* ========================================================================
+       4. DIALOGUE & INPUT SYSTEMS
+       ======================================================================== */
+    const Input = {
+      keys: { up: false, down: false, left: false, right: false },
+      clear() { this.keys.up = this.keys.down = this.keys.left = this.keys.right = false; },
+      init() {
+        const mapKey = (k, val) => {
+          const l = k.toLowerCase();
+          if (l === 'w' || l === 'arrowup') this.keys.up = val;
+          if (l === 's' || l === 'arrowdown') this.keys.down = val;
+          if (l === 'a' || l === 'arrowleft') this.keys.left = val;
+          if (l === 'd' || l === 'arrowright') this.keys.right = val;
+        };
+        window.addEventListener('keydown', (e) => {
+          AudioEngine.unlock();
+          if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+          mapKey(e.key, true);
+          if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e') {
+            Game.handleAction();
+          }
+        });
+        window.addEventListener('keyup', (e) => mapKey(e.key, false));
+        window.addEventListener('blur', () => this.clear());
+
+        // Touch D-Pad listeners
+        document.querySelectorAll('.dpad-btn').forEach((btn) => {
+          const dir = btn.dataset.dir;
+          const setDir = (on) => {
+            AudioEngine.unlock();
+            this.keys[dir] = on;
+            btn.classList.toggle('pressed', on);
+          };
+          btn.addEventListener('pointerdown', (e) => { e.preventDefault(); setDir(true); });
+          btn.addEventListener('pointerup', (e) => { e.preventDefault(); setDir(false); });
+          btn.addEventListener('pointerleave', () => setDir(false));
+          btn.addEventListener('pointercancel', () => setDir(false));
+        });
+      }
+    };
+
+    const Dialogue = {
+      active: false,
+      queue: [],
+      onDone: null,
+      fullText: '',
+      shownLen: 0,
+      typeTimer: 0,
+
+      show(lines, onDone = null) {
+        this.queue = lines.slice();
+        this.onDone = onDone;
+        this.active = true;
+        Input.clear();
+        setOverlay('dialogueOverlay', true);
+        this.nextLine();
+      },
+
+      nextLine() {
+        if (!this.queue.length) {
+          this.active = false;
+          setOverlay('dialogueOverlay', false);
+          const cb = this.onDone;
+          this.onDone = null;
+          if (cb) cb();
+          return;
+        }
+        const item = this.queue.shift();
+        document.getElementById('dlgSpeaker').textContent = item.speaker;
+        this.fullText = item.text;
+        this.shownLen = 0;
+        this.typeTimer = 0;
+        document.getElementById('dlgText').textContent = '';
+        PixelSprites.drawPortrait(document.getElementById('portraitCanvas'), item.who || 'heroine', item.mood || 'neutral');
+      },
+
+      update(dt) {
+        if (!this.active) return;
+        if (this.shownLen < this.fullText.length) {
+          this.typeTimer += dt;
+          while (this.typeTimer >= 0.022 && this.shownLen < this.fullText.length) {
+            this.typeTimer -= 0.022;
+            this.shownLen++;
+          }
+          document.getElementById('dlgText').textContent = this.fullText.slice(0, this.shownLen);
+        }
+      },
+
+      advance() {
+        if (!this.active) return;
+        AudioEngine.interact();
+        if (this.shownLen < this.fullText.length) {
+          this.shownLen = this.fullText.length;
+          document.getElementById('dlgText').textContent = this.fullText;
+        } else {
+          this.nextLine();
+        }
+      }
+    };
+
+    /* ========================================================================
+       5. VIDEO / PHOTO / 8-BIT LIVE CAMERA PLAYER (EXHIBITS 1-8)
+       ======================================================================== */
+    const VideoPlayer = {
+      art: null,
+      playing: false,
+      usingRealVideo: false,
+      procTime: 0,
+      procDur: 12,
+      customUrls: {},
+      cameraStream: null,
+      camMode: 'idle', // 'idle' | 'counting' | 'captured'
+      camUsingFallback: false,
+      camCountdown: 0,
+      camLastInt: 4,
+
+      updateLoadedBadge() {
+        const count = Object.keys(this.customUrls).length;
+        const el = document.getElementById('hudMediaCount');
+        if (el) el.textContent = `คลิป ${Math.min(7, count)}/7`;
+      },
+
+      loadBatchFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        let matched = 0;
+        const files = Array.from(fileList);
+        for (const f of files) {
+          const lower = f.name.toLowerCase();
+          let target = ARTWORKS.find((a) => a.file && lower.includes(a.file.toLowerCase().replace(/\.\w+$/, '')));
+          if (!target) {
+            target = ARTWORKS.find((a) => a.matchKeys.some((k) => lower.includes(k)));
+          }
+          if (!target && f.type.startsWith('image/')) {
+            target = ARTWORKS.find((a) => a.id === 7);
+          }
+          if (!target && f.type.startsWith('video/')) {
+            target = ARTWORKS.find((a) => a.mediaType === 'video' && !this.customUrls[a.id]);
+          }
+          if (target) {
+            if (this.customUrls[target.id]) URL.revokeObjectURL(this.customUrls[target.id]);
+            this.customUrls[target.id] = URL.createObjectURL(f);
+            matched++;
+          }
+        }
+        this.updateLoadedBadge();
+        showToast(matched > 0 ? `โหลดไฟล์สำเร็จ ${matched} ไฟล์!` : 'ไม่พบชื่อไฟล์ที่ตรงกัน ลองเลือกใหม่นะ');
+      },
+
+      loadSingleFile(fileList) {
+        if (!fileList || !fileList.length || !this.art) return;
+        const f = fileList[0];
+        if (this.customUrls[this.art.id]) URL.revokeObjectURL(this.customUrls[this.art.id]);
+        this.customUrls[this.art.id] = URL.createObjectURL(f);
+        this.updateLoadedBadge();
+        const current = this.art;
+        this.open(current);
+      },
+
+      open(art) {
+        this.art = art;
+        this.playing = true;
+        this.procTime = 0;
+        this.usingRealVideo = false;
+        Input.clear();
+
+        document.getElementById('artIndexBadge').textContent = `EXHIBIT 0${art.id} / 08`;
+        document.getElementById('artTitle').textContent = art.title;
+        document.getElementById('artSubtitle').textContent = art.subtitle;
+        document.getElementById('artDesc').textContent = art.desc;
+
+        const v = document.getElementById('artRealVideo');
+        const img = document.getElementById('artRealImage');
+        const c = document.getElementById('artProcCanvas');
+        const badge = document.getElementById('videoModeBadge');
+        const procRow = document.getElementById('procControlRow');
+        const pickBtn = document.getElementById('btnPickSingleMedia');
+        const retakeBtn = document.getElementById('btnRetakePhoto');
+        const closeBtn = document.getElementById('btnCloseVideoModal');
+
+        this.stopCamera();
+        v.pause();
+        v.classList.add('hidden');
+        img.classList.add('hidden');
+        c.classList.remove('hidden');
+        document.getElementById('videoPausedBadge').classList.add('hidden');
+        retakeBtn.classList.add('hidden');
+        closeBtn.textContent = 'ชมเสร็จแล้ว';
+
+        setOverlay('videoModal', true);
+        AudioEngine.playBGM(art.id >= 7 ? 'romance' : 'video_ambient');
+
+        if (art.mediaType === 'camera') {
+          procRow.classList.add('hidden');
+          pickBtn.classList.add('hidden');
+          badge.classList.add('hidden');
+          this.startCamera();
+          return;
+        }
+
+        if (art.mediaType === 'image') {
+          procRow.classList.add('hidden');
+          pickBtn.classList.remove('hidden');
+          pickBtn.textContent = 'เลือกรูปต้นไม้จากเครื่อง';
+          const src = this.customUrls[art.id] || art.file;
+          img.onload = () => {
+            img.classList.remove('hidden');
+            c.classList.add('hidden');
+            badge.classList.remove('hidden');
+            badge.textContent = 'ANNIVERSARY PHOTO';
+          };
+          img.onerror = () => {
+            img.classList.add('hidden');
+            c.classList.remove('hidden');
+            badge.classList.remove('hidden');
+            badge.textContent = '8-BIT GIFT ART';
+          };
+          img.src = src;
+          return;
+        }
+
+        // Standard Anniversary Video (Exhibits 1-6)
+        pickBtn.classList.remove('hidden');
+        pickBtn.textContent = 'เลือกไฟล์คลิปจากเครื่อง';
+        const vSrc = this.customUrls[art.id] || art.file;
+
+        v.onloadeddata = () => {
+          this.usingRealVideo = true;
+          v.classList.remove('hidden');
+          c.classList.add('hidden');
+          procRow.classList.add('hidden');
+          badge.classList.remove('hidden');
+          badge.textContent = 'REAL CLIP';
+          AudioEngine.setDuck(0.22); // Gently duck ambient BGM so real video audio shines
+          v.play().catch(() => {});
+        };
+        v.onerror = () => {
+          this.usingRealVideo = false;
+          v.classList.add('hidden');
+          c.classList.remove('hidden');
+          procRow.classList.remove('hidden');
+          badge.classList.remove('hidden');
+          badge.textContent = '8-BIT PREVIEW';
+          AudioEngine.setDuck(1.0);
+        };
+        v.src = vSrc;
+        v.load();
+      },
+
+      togglePlay() {
+        if (!this.art || this.usingRealVideo) return;
+        this.playing = !this.playing;
+        document.getElementById('btnPlayPause').textContent = this.playing ? 'PAUSE' : 'PLAY';
+        document.getElementById('videoPausedBadge').classList.toggle('hidden', this.playing);
+      },
+
+      stopCamera() {
+        if (this.cameraStream) {
+          this.cameraStream.getTracks().forEach((t) => t.stop());
+          this.cameraStream = null;
+        }
+        this.camMode = 'idle';
+        this.camUsingFallback = false;
+        const v = document.getElementById('artRealVideo');
+        if (v) {
+          v.srcObject = null;
+          v.controls = true;
+        }
+        document.getElementById('cameraOverlayFrame').classList.add('hidden');
+        document.getElementById('cameraErrorBox').classList.add('hidden');
+        document.getElementById('camCountdownWrap').classList.add('hidden');
+        document.getElementById('btnRetakePhoto').classList.add('hidden');
+        document.getElementById('btnCloseVideoModal').textContent = 'ชมเสร็จแล้ว';
+      },
+
+      beginCameraCountdown() {
+        this.camMode = 'counting';
+        this.camCountdown = 3.2;
+        this.camLastInt = 4;
+        document.getElementById('camCountdownWrap').classList.remove('hidden');
+        document.getElementById('camCountdownText').textContent = '3';
+        document.getElementById('camBadgeRight').textContent = 'REC';
+        document.getElementById('camBadgeRight').classList.add('blink-px');
+        document.getElementById('btnRetakePhoto').classList.add('hidden');
+        document.getElementById('btnCloseVideoModal').textContent = 'กำลังถ่ายภาพ...';
+      },
+
+      retakeCameraPhoto() {
+        if (!this.art || this.art.mediaType !== 'camera') return;
+        this.beginCameraCountdown();
+      },
+
+      startFallbackCamera() {
+        const v = document.getElementById('artRealVideo');
+        const c = document.getElementById('artProcCanvas');
+        this.camUsingFallback = true;
+        this.usingRealVideo = false;
+        v.classList.add('hidden');
+        document.getElementById('cameraErrorBox').classList.add('hidden');
+        c.classList.remove('hidden');
+        document.getElementById('cameraOverlayFrame').classList.remove('hidden');
+        this.beginCameraCountdown();
+      },
+
+      async startCamera() {
+        const v = document.getElementById('artRealVideo');
+        const img = document.getElementById('artRealImage');
+        const c = document.getElementById('artProcCanvas');
+        const errBox = document.getElementById('cameraErrorBox');
+        const camFrame = document.getElementById('cameraOverlayFrame');
+
+        this.stopCamera();
+        this.usingRealVideo = true;
+        this.camUsingFallback = false;
+        img.classList.add('hidden');
+        errBox.classList.add('hidden');
+        v.classList.add('hidden');
+        c.classList.remove('hidden');
+        v.controls = false;
+        v.muted = true;
+        camFrame.classList.remove('hidden');
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('No camera API');
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          this.cameraStream = stream;
+          v.srcObject = stream;
+          await v.play();
+          this.beginCameraCountdown();
+        } catch (e) {
+          v.classList.add('hidden');
+          errBox.classList.remove('hidden');
+        }
+      },
+
+      draw8BitCameraDecoration(ctx, W, H, t) {
+        // Gold pixel inner border & corner ornaments
+        ctx.fillStyle = '#dbb674';
+        ctx.fillRect(2, 2, W - 4, 1);
+        ctx.fillRect(2, H - 3, W - 4, 1);
+        ctx.fillRect(2, 2, 1, H - 4);
+        ctx.fillRect(W - 3, 2, 1, H - 4);
+
+        const corners = [[3, 3], [W - 7, 3], [3, H - 7], [W - 7, H - 7]];
+        for (const [cx, cy] of corners) {
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(cx, cy, 4, 4);
+          ctx.fillStyle = '#d48c99'; ctx.fillRect(cx + 1, cy + 1, 2, 2);
+        }
+
+        const drawMiniHeart = (hx, hy, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(hx, hy, 2, 2);
+          ctx.fillRect(hx + 3, hy, 2, 2);
+          ctx.fillRect(hx, hy + 1, 5, 2);
+          ctx.fillRect(hx + 1, hy + 3, 3, 1);
+          ctx.fillRect(hx + 2, hy + 4, 1, 1);
+        };
+        const bob1 = Math.round(Math.sin(t * 4) * 2);
+        const bob2 = Math.round(Math.cos(t * 3.5) * 2);
+        drawMiniHeart(6, 26 + bob1, '#d48c99');
+        drawMiniHeart(W - 11, 34 + bob2, '#d48c99');
+        drawMiniHeart(7, H - 44 + bob2, '#dbb674');
+        drawMiniHeart(W - 12, H - 48 + bob1, '#78c7d4');
+
+        const sparks = [[14, 18], [W - 16, 22], [10, 82], [W - 12, 92], [18, H - 36], [W - 18, H - 34]];
+        sparks.forEach(([sx, sy], idx) => {
+          if (Math.sin(t * 6 + idx * 1.7) > 0.1) {
+            ctx.fillStyle = idx % 2 === 0 ? '#fffaf0' : '#dbb674';
+            ctx.fillRect(sx, sy - 1, 1, 3);
+            ctx.fillRect(sx - 1, sy, 3, 1);
+          }
+        });
+      },
+
+      captureCurrentCameraFrame() {
+        const c = document.getElementById('artProcCanvas');
+        const snap = document.createElement('canvas');
+        snap.width = c.width;
+        snap.height = c.height;
+        const sctx = snap.getContext('2d');
+        sctx.imageSmoothingEnabled = false;
+        sctx.drawImage(c, 0, 0);
+        Game.capturedPhotoCanvas = snap;
+
+        this.camMode = 'captured';
+        document.getElementById('camCountdownWrap').classList.add('hidden');
+        document.getElementById('camBadgeRight').textContent = 'SAVED';
+        document.getElementById('camBadgeRight').classList.remove('blink-px');
+        document.getElementById('btnRetakePhoto').classList.remove('hidden');
+        document.getElementById('btnCloseVideoModal').textContent = 'แขวนภาพบนพิพิธภัณฑ์';
+
+        const flash = document.getElementById('camFlash');
+        flash.classList.remove('hidden');
+        flash.style.opacity = '0.95';
+        AudioEngine.shutter();
+        setTimeout(() => {
+          flash.style.opacity = '0';
+          setTimeout(() => flash.classList.add('hidden'), 320);
+        }, 80);
+      },
+
+      updateCameraFilter(dt) {
+        if (!this.art || this.art.mediaType !== 'camera' || this.camMode === 'idle' || this.camMode === 'captured') return;
+
+        this.procTime += dt;
+        const c = document.getElementById('artProcCanvas');
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const W = c.width, H = c.height;
+
+        if (!this.camUsingFallback) {
+          const v = document.getElementById('artRealVideo');
+          if (v && v.readyState >= 2 && v.videoWidth > 0) {
+            const vw = v.videoWidth, vh = v.videoHeight;
+            const targetRatio = W / H, vidRatio = vw / vh;
+            let sx = 0, sy = 0, sw = vw, sh = vh;
+            if (vidRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+            else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
+
+            ctx.save();
+            ctx.translate(W, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+            ctx.restore();
+
+            try {
+              const imgData = ctx.getImageData(0, 0, W, H);
+              const d = imgData.data;
+              const step = 255 / 5;
+              for (let i = 0; i < d.length; i += 4) {
+                const pxIdx = i >> 2;
+                const py = Math.floor(pxIdx / W), px = pxIdx % W;
+                const dither = (((px & 1) ^ (py & 1)) ? 10 : -10);
+                d[i]     = Math.max(0, Math.min(255, Math.round((d[i]     + dither + 6) / step) * step));
+                d[i + 1] = Math.max(0, Math.min(255, Math.round((d[i + 1] + dither + 2) / step) * step));
+                d[i + 2] = Math.max(0, Math.min(255, Math.round((d[i + 2] + dither - 4) / step) * step));
+              }
+              ctx.putImageData(imgData, 0, 0);
+            } catch (e) {}
+          }
+        } else {
+          ctx.fillStyle = '#1b1d2e'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#473445'; ctx.fillRect(0, 40, W, 45);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(0, 85, W, 25);
+          ctx.fillStyle = '#161a26'; ctx.fillRect(0, 110, W, 50);
+          PixelSprites.drawChar(ctx, 33, 126, 'hero', { dir: 'right', time: this.procTime, scale: 1.8 });
+          PixelSprites.drawChar(ctx, 57, 126, 'heroine', { dir: 'left', time: this.procTime, scale: 1.8 });
+        }
+
+        this.draw8BitCameraDecoration(ctx, W, H, this.procTime);
+
+        if (this.camMode === 'counting') {
+          this.camCountdown -= dt;
+          const num = Math.ceil(this.camCountdown);
+          if (num >= 1 && num <= 3 && num !== this.camLastInt) {
+            this.camLastInt = num;
+            document.getElementById('camCountdownText').textContent = String(num);
+            AudioEngine.countdownTick(num);
+          }
+          if (this.camCountdown <= 0) {
+            this.captureCurrentCameraFrame();
+          }
+        }
+      },
+
+      updateProcedural(dt) {
+        if (!this.art) return;
+        if (this.art.mediaType === 'camera') {
+          this.updateCameraFilter(dt);
+          return;
+        }
+        if (this.usingRealVideo) return;
+        if (this.playing) this.procTime = (this.procTime + dt) % this.procDur;
+
+        const bar = document.getElementById('procProgressBar');
+        const lbl = document.getElementById('procTimeLabel');
+        if (bar) bar.style.width = `${(this.procTime / this.procDur) * 100}%`;
+        if (lbl) lbl.textContent = `00:${String(Math.floor(this.procTime)).padStart(2, '0')}`;
+
+        const c = document.getElementById('artProcCanvas');
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const W = c.width, H = c.height, t = this.procTime, id = this.art.id;
+
+        ctx.fillStyle = '#10131f';
+        ctx.fillRect(0, 0, W, H);
+
+        if (id === 1) { // THE FEAST: Warm dinner table & bowls
+          ctx.fillStyle = '#291c22'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#6b4736'; ctx.fillRect(0, 96, W, 64);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(20, 108, 50, 8);
+          ctx.fillStyle = '#c94a58'; ctx.fillRect(26, 102, 38, 8);
+          for (let i = 0; i < 4; i++) {
+            const sy = 94 - ((t * 14 + i * 11) % 34);
+            ctx.fillStyle = 'rgba(230,226,216,0.55)';
+            ctx.fillRect(30 + i * 10 + Math.round(Math.sin(t * 4 + i) * 2), Math.round(sy), 2, 4);
+          }
+          PixelSprites.drawChar(ctx, 45, 92, 'heroine', { time: t, scale: 1.5 });
+        } else if (id === 2) { // THE STUDY: Cozy desk & glowing laptop
+          ctx.fillStyle = '#182030'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#b89b78'; ctx.fillRect(0, 108, W, 52);
+          ctx.fillStyle = '#2e3447'; ctx.fillRect(24, 90, 42, 20);
+          ctx.fillStyle = '#78c7d4'; ctx.fillRect(27, 93, 36, 14);
+          ctx.fillStyle = '#e6e2d8'; ctx.fillRect(30, 96, 18 + Math.round(Math.sin(t * 5) * 6), 2);
+          ctx.fillRect(30, 100, 26, 2);
+          PixelSprites.drawChar(ctx, 45, 86, 'heroine', { time: t, scale: 1.4 });
+        } else if (id === 3) { // THE JOURNEY: Sunset lake & twinkling sky
+          ctx.fillStyle = '#2b243d'; ctx.fillRect(0, 0, W, 72);
+          ctx.fillStyle = '#d48c99'; ctx.fillRect(0, 56, W, 24);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(36, 48, 18, 18);
+          ctx.fillStyle = '#253c59'; ctx.fillRect(0, 80, W, 80);
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = '#dbb674';
+            ctx.fillRect(26 + ((i * 7 + Math.floor(t * 8)) % 36), 88 + i * 10, 12, 2);
+          }
+          PixelSprites.drawChar(ctx, 32, 134, 'hero', { dir: 'right', time: t, scale: 1.4 });
+          PixelSprites.drawChar(ctx, 58, 134, 'heroine', { dir: 'left', time: t, scale: 1.4 });
+        } else if (id === 4) { // THE FARM: Green meadow & mountain breeze
+          ctx.fillStyle = '#273c4d'; ctx.fillRect(0, 0, W, 78);
+          ctx.fillStyle = '#3c5e4b'; ctx.fillRect(0, 78, W, 82);
+          ctx.fillStyle = '#588565'; ctx.fillRect(0, 96, W, 64);
+          ctx.fillStyle = '#e6e2d8'; ctx.fillRect(14 + Math.round(Math.sin(t) * 6), 24, 18, 6);
+          ctx.fillRect(54 - Math.round(Math.sin(t) * 5), 36, 20, 6);
+          PixelSprites.drawChar(ctx, 45, 126, 'heroine', { moving: true, time: t, scale: 1.5 });
+        } else if (id === 5) { // THE CRAFT: Work & Travel kitchen/clinic hustle
+          ctx.fillStyle = '#222838'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#8c94a6'; ctx.fillRect(0, 102, W, 58);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(16, 44, 58, 10);
+          PixelSprites.drawChar(ctx, 33, 100, 'heroine', { moving: true, dir: 'right', time: t, scale: 1.4 });
+          PixelSprites.drawChar(ctx, 57, 100, 'hero', { moving: true, dir: 'left', time: t, scale: 1.4 });
+        } else if (id === 6) { // THE ZOO: Aquarium blue glow & swimming fish
+          ctx.fillStyle = '#11253d'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#1d4469'; ctx.fillRect(8, 18, 74, 96);
+          for (let i = 0; i < 5; i++) {
+            const fx = (Math.floor(t * 20 + i * 21) % 66) + 10;
+            const fy = 32 + i * 16 + Math.round(Math.sin(t * 3 + i) * 3);
+            ctx.fillStyle = i % 2 === 0 ? '#dbb674' : '#d48c99';
+            ctx.fillRect(fx, fy, 6, 3);
+            ctx.fillRect(fx - 2, fy + 1, 2, 1);
+          }
+          PixelSprites.drawChar(ctx, 45, 144, 'heroine', { dir: 'up', time: t, scale: 1.4 });
+        } else if (id === 7) { // THE GIFT: 8-bit Anniversary Potted Plant!
+          ctx.fillStyle = '#f2ede2'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#d9c5a9'; ctx.fillRect(0, 118, W, 42);
+          // Ceramic pot
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(30, 96, 30, 26);
+          ctx.fillStyle = '#cfc8b8'; ctx.fillRect(28, 92, 34, 6);
+          // Lush green pixel leaves
+          const sway = Math.round(Math.sin(t * 2.5));
+          ctx.fillStyle = '#4e7d5a'; ctx.fillRect(43, 62, 4, 30);
+          ctx.fillStyle = '#6ba376';
+          ctx.fillRect(26 + sway, 68, 18, 12);
+          ctx.fillRect(46 + sway, 62, 18, 12);
+          ctx.fillRect(34 + sway, 46, 22, 16);
+          // Floating pink pixel heart
+          ctx.fillStyle = '#d48c99';
+          const hy = 28 + Math.round(Math.sin(t * 4) * 3);
+          ctx.fillRect(41, hy, 3, 3); ctx.fillRect(46, hy, 3, 3);
+          ctx.fillRect(40, hy + 2, 10, 3); ctx.fillRect(42, hy + 5, 6, 2); ctx.fillRect(44, hy + 7, 2, 2);
+        }
+      },
+
+      close() {
+        if (!this.art) return;
+        const id = this.art.id;
+        const isCam = this.art.mediaType === 'camera';
+        if (isCam && this.camMode === 'counting') {
+          this.captureCurrentCameraFrame();
+        }
+        this.art = null;
+        this.playing = false;
+        AudioEngine.setDuck(1.0);
+        this.stopCamera();
+        const v = document.getElementById('artRealVideo');
+        v.pause();
+        v.onerror = null;
+        v.removeAttribute('src');
+        v.load();
+        document.getElementById('artRealImage').classList.add('hidden');
+        setOverlay('videoModal', false);
+        Game.onArtworkViewed(id);
+      }
+    };
+
+    /* ========================================================================
+       6. MAIN GAME ENGINE (640x360 CANVAS = 2x PIXEL ART + CRISP NATIVE TEXT)
+       ======================================================================== */
+    const Game = {
+      state: 'DORM_INTRO',
+      canvas: null, ctx: null,
+      W: 320, H: 180, SCALE: 2,
+      elapsed: 0, lastTs: 0,
+      cam: { x: 0, y: 0, shake: 0 },
+
+      player: { x: 0, y: 0, vx: 0, vy: 0, dir: 'down', speed: 64 },
+      heroCompanion: { x: 0, y: 0, vx: 0, vy: 0, dir: 'right' },
+      guard: { x: 4.5 * TILE, y: 14.2 * TILE },
+      thief: { x: 0, y: 0, vx: 0, vy: 0, dir: 'down', trail: [] },
+
+      dormTimer: 0, dormGlow: false, dormWake: false,
+      portalOpen: false, portalSlide: 0, warpAlpha: 0,
+      plaqueStep: 0,
+      viewed: new Set(), lightsOn: true, flickerTimer: 0,
+      chaseTimer: 0, lastChaseTime: 0, chaseTelegraph: 0, chasePhase: 1,
+      quizIdx: 0, quizHearts: 3, quizCorrectCount: 0, quizLocked: false,
+      rescuePhase: 0, rescueTimer: 0, lastRescueCount: 4, heroX: -24, thiefFlyX: 0, thiefFlyY: 0, flashAlpha: 0,
+      capturedPhotoCanvas: null, photoHungOnWall: false, hangTimer: 0,
+      stepTimer: 0, particles: [],
+
+      // Museum collision obstacles (in tile coordinates)
+      musWalls: [
+        // Pillars
+        { x: 7, y: 5, w: 1, h: 1 }, { x: 14, y: 5, w: 1, h: 1 },
+        { x: 7, y: 10, w: 1, h: 1 }, { x: 14, y: 10, w: 1, h: 1 },
+        // Benches
+        { x: 10, y: 7, w: 2, h: 1 }, { x: 10, y: 11, w: 2, h: 1 },
+        // Pedestals (Exhibits 3,4,5,6)
+        { x: 4, y: 7, w: 1, h: 1 }, { x: 17, y: 7, w: 1, h: 1 },
+        { x: 4, y: 11, w: 1, h: 1 }, { x: 17, y: 11, w: 1, h: 1 },
+        // Reception Desk
+        { x: 2, y: 14, w: 4, h: 1 }
+      ],
+
+      // Dorm Muji room obstacles (12x9 tiles, offset drawn centered on 320x180)
+      dormWalls: [
+        { x: 1, y: 2, w: 2, h: 3 }, // Low Muji bed
+        { x: 9, y: 2, w: 2, h: 2 }, // Wooden desk
+        { x: 5, y: 1, w: 2, h: 1 }, // Bookshelf
+        { x: 1, y: 7, w: 1, h: 1 }  // Ceramic plant pot
+      ],
+
+      init() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        Input.init();
+        this.restart();
+        this.lastTs = performance.now();
+        requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      restart() {
+        // Hide all overlays cleanly
+        ['dialogueOverlay', 'plaqueModal', 'videoModal', 'quizOverlay', 'endingOverlay', 'chaseBanner', 'interactHint'].forEach((id) => setOverlay(id, false));
+        this.setLetterbox(false);
+
+        this.state = 'DORM_INTRO';
+        this.elapsed = 0;
+        this.dormTimer = 0;
+        this.dormGlow = false;
+        this.dormWake = false;
+        this.portalOpen = false;
+        this.portalSlide = 0;
+        this.warpAlpha = 0;
+        this.plaqueStep = 0;
+
+        this.viewed.clear();
+        this.lightsOn = true;
+        this.flickerTimer = 0;
+        this.thief.x = 0; this.thief.trail = [];
+        this.particles = [];
+        this.chaseTimer = 0; this.lastChaseTime = 0; this.chaseTelegraph = 0; this.chasePhase = 1;
+        this.quizIdx = 0; this.quizHearts = 3; this.quizCorrectCount = 0; this.quizLocked = false;
+        this.capturedPhotoCanvas = null; this.photoHungOnWall = false; this.hangTimer = 0;
+
+        // Place Nuea beside her Muji bed in Room 1706
+        this.player.x = 3.2 * TILE;
+        this.player.y = 4.2 * TILE;
+        this.player.dir = 'down';
+        this.player.vx = 0; this.player.vy = 0;
+
+        this.updateHUD('THE MUSE · ห้อง 1706', 'เที่ยงคืนแล้ว... มีแสงประหลาดหลังชั้นหนังสือ', false);
+        AudioEngine.playBGM('dorm');
+      },
+
+      setLetterbox(on) {
+        document.getElementById('stageContainer').classList.toggle('letterbox-on', on);
+      },
+
+      updateHUD(room, quest, showCounter = false) {
+        document.getElementById('hudRoom').textContent = room;
+        document.getElementById('hudQuest').textContent = quest;
+        document.getElementById('hudCounter').textContent = `${this.viewed.size}/8`;
+        const wrap = document.getElementById('hudCounterWrap');
+        if (wrap) wrap.classList.toggle('hidden', !showCounter);
+      },
+
+      isBlocked(nx, ny, isDorm) {
+        const r = 5;
+        if (isDorm) {
+          if (nx - r < TILE || nx + r > (DORM_COLS - 1) * TILE || ny - r < 2 * TILE || ny + r > (DORM_ROWS - 1) * TILE) return true;
+          for (const o of this.dormWalls) {
+            if (o.x === 5 && o.y === 1 && this.portalOpen) continue; // Bookshelf slid open
+            if (nx + r > o.x * TILE && nx - r < (o.x + o.w) * TILE && ny + r > o.y * TILE && ny - r < (o.y + o.h) * TILE) return true;
+          }
+          return false;
+        } else {
+          if (nx - r < TILE || nx + r > (MUS_COLS - 1) * TILE || ny - r < 2.2 * TILE || ny + r > (MUS_ROWS - 1) * TILE) return true;
+          for (const o of this.musWalls) {
+            if (nx + r > o.x * TILE && nx - r < (o.x + o.w) * TILE && ny + r > o.y * TILE && ny - r < (o.y + o.h) * TILE) return true;
+          }
+          return false;
+        }
+      },
+
+      movePlayerWithSlide(dt, isDorm) {
+        let dx = (Input.keys.right ? 1 : 0) - (Input.keys.left ? 1 : 0);
+        let dy = (Input.keys.down ? 1 : 0) - (Input.keys.up ? 1 : 0);
+        if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+
+        this.player.vx = dx * this.player.speed;
+        this.player.vy = dy * this.player.speed;
+
+        if (dx > 0) this.player.dir = 'right';
+        else if (dx < 0) this.player.dir = 'left';
+        else if (dy > 0) this.player.dir = 'down';
+        else if (dy < 0) this.player.dir = 'up';
+
+        const nx = this.player.x + this.player.vx * dt;
+        const ny = this.player.y + this.player.vy * dt;
+
+        // Smooth corner-sliding collision
+        if (!this.isBlocked(nx, this.player.y, isDorm)) {
+          this.player.x = nx;
+        } else if (dx !== 0 && dy === 0) {
+          if (!this.isBlocked(nx, this.player.y - 4, isDorm)) this.player.y -= 28 * dt;
+          else if (!this.isBlocked(nx, this.player.y + 4, isDorm)) this.player.y += 28 * dt;
+        }
+
+        if (!this.isBlocked(this.player.x, ny, isDorm)) {
+          this.player.y = ny;
+        } else if (dy !== 0 && dx === 0) {
+          if (!this.isBlocked(this.player.x - 4, ny, isDorm)) this.player.x -= 28 * dt;
+          else if (!this.isBlocked(this.player.x + 4, ny, isDorm)) this.player.x += 28 * dt;
+        }
+
+        if (dx || dy) {
+          this.stepTimer += dt;
+          if (this.stepTimer > 0.24) {
+            this.stepTimer = 0;
+            AudioEngine.step();
+          }
+        }
+      },
+
+      getNearbyInteractable() {
+        if (this.state === 'DORM_EXPLORE') {
+          // Bookshelf / Portal at tile (6, 2.2)
+          const distShelf = Math.hypot(this.player.x - 6 * TILE, this.player.y - 2.3 * TILE);
+          if (distShelf < 24) {
+            return this.portalOpen
+              ? { type: 'portal', label: 'เข้าสู่ประตูมิติ The Museum' }
+              : { type: 'bookshelf', label: 'สำรวจชั้นหนังสือ The Muse' };
+          }
+          // Locked room door at bottom center
+          const distDoor = Math.hypot(this.player.x - 6 * TILE, this.player.y - 7.8 * TILE);
+          if (distDoor < 22) return { type: 'door', label: 'ประตูห้อง 1706' };
+          return null;
+        }
+
+        if (this.state === 'EXPLORE' || this.state === 'POST_RESCUE_EXPLORE') {
+          for (const a of ARTWORKS) {
+            const ax = (a.tx + 0.5) * TILE;
+            const ay = (a.ty + (a.kind === 'wall' ? 0.9 : 0.5)) * TILE;
+            if (Math.hypot(this.player.x - ax, this.player.y - ay) < 25) {
+              return { type: 'artwork', art: a, label: `ชมผลงาน: ${a.title}` };
+            }
+          }
+          if (Math.hypot(this.player.x - this.guard.x, this.player.y - this.guard.y) < 28) {
+            return { type: 'guard', label: 'คุยกับคุณ รปภ.' };
+          }
+        }
+        return null;
+      },
+
+      handleAction() {
+        AudioEngine.unlock();
+        if (Dialogue.active) { Dialogue.advance(); return; }
+        if (!document.getElementById('plaqueModal').classList.contains('hidden')) { this.advancePlaque(); return; }
+        if (!document.getElementById('videoModal').classList.contains('hidden')) return;
+
+        const near = this.getNearbyInteractable();
+        if (!near) return;
+        AudioEngine.interact();
+
+        if (near.type === 'door') {
+          Dialogue.show([{ speaker: 'เหนือ', who: 'heroine', mood: 'neutral', text: 'ประตูห้อง 1706 ล็อกอยู่... แต่แสงสีทองนั่นมาจากหลังชั้นหนังสือ The Muse นี่นา ลองเดินไปดูดีกว่า' }]);
+        } else if (near.type === 'bookshelf') {
+          this.openPlaqueModal();
+        } else if (near.type === 'portal') {
+          this.enterPortal();
+        } else if (near.type === 'guard') {
+          if (this.state === 'POST_RESCUE_EXPLORE') {
+            Dialogue.show([{ speaker: 'คุณ รปภ.', who: 'guard', mood: 'neutral', text: 'คุณชินเท่มากครับ! โจรหนีไปแล้ว ผลงานชิ้นที่ 7 กับ 8 ด้านบนเปิดผ้าคลุมให้ทั้งสองคนชมแล้วนะครับ' }]);
+          } else {
+            Dialogue.show([{ speaker: 'คุณ รปภ.', who: 'guard', mood: 'neutral', text: `ยินดีต้อนรับสู่ The Museum ครับคุณเหนือ! วันนี้มีผลงานจัดแสดง 8 ชิ้น ลองเดินชมให้ครบนะครับ (ตอนนี้ชมไปแล้ว ${this.viewed.size}/8 ชิ้น)` }]);
+          }
+        } else if (near.type === 'artwork') {
+          const art = near.art;
+          if (this.state === 'EXPLORE' && (art.id === 7 || art.id === 8)) {
+            Dialogue.show([{ speaker: 'เหนือ', who: 'heroine', mood: 'neutral', text: 'ผลงานชิ้นนี้ยังคลุมผ้ากำมะหยี่ไว้อยู่เลย... ลองไปเดินดูคลิปอีก 6 ตำแหน่งรอบพิพิธภัณฑ์ก่อนดีกว่า!' }]);
+            return;
+          }
+          if (this.state === 'POST_RESCUE_EXPLORE' && art.id === 8 && !this.viewed.has(7)) {
+            Dialogue.show([{ speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'แวะดูชิ้นที่ 7 (THE GIFT) ข้างๆ นี้ก่อนสิเหนือ ชินตั้งใจเตรียมไว้ให้เลยนะ!' }]);
+            return;
+          }
+          VideoPlayer.open(art);
+        }
+      },
+
+      openPlaqueModal() {
+        this.plaqueStep = 0;
+        document.getElementById('plaqueTitle').textContent = 'THE MUSE';
+        document.getElementById('plaqueTitle').className = 'font-px text-lg sm:text-2xl tracking-wider text-[#dbb674] transition-all duration-500';
+        document.getElementById('plaqueSub').textContent = 'หอพักเดอะมิวส์ · ห้อง 1706';
+        document.getElementById('plaqueDesc').textContent = 'ป้ายไม้สีทองเหนือชั้นหนังสือกำลังสั่นไหวและเปล่งแสงอุ่นๆ ออกมา...';
+        document.getElementById('plaqueBtn').textContent = 'แตะป้ายสีทอง';
+        setOverlay('plaqueModal', true);
+        AudioEngine.chime();
+      },
+
+      advancePlaque() {
+        if (this.plaqueStep === 0) {
+          this.plaqueStep = 1;
+          AudioEngine.portal();
+          document.getElementById('plaqueTitle').innerHTML = 'THE MUSE<span class="text-[#78c7d4]">UM</span>';
+          document.getElementById('plaqueSub').textContent = 'ความลับเบื้องหลังหอพัก... พิพิธภัณฑ์ต้องมนต์';
+          document.getElementById('plaqueDesc').textContent = 'ตัวอักษร "U" และ "M" ปรากฏขึ้น! ชั้นหนังสือไม้โอ๊คค่อยๆ เลื่อนเปิดออก เผยให้เห็นประตูมิติสีฟ้าทอง!';
+          document.getElementById('plaqueBtn').textContent = 'เปิดประตูมิติ!';
+        } else {
+          setOverlay('plaqueModal', false);
+          this.state = 'PORTAL_OPENING';
+          this.portalSlide = 0;
+          AudioEngine.playBGM('portal');
+        }
+      },
+
+      enterPortal() {
+        this.state = 'DORM_WARPING';
+        this.warpAlpha = 0;
+        Input.clear();
+        setOverlay('interactHint', false);
+        AudioEngine.portal();
+      },
+
+      enterMuseum() {
+        this.state = 'EXPLORE';
+        this.player.x = 11 * TILE;
+        this.player.y = 13.8 * TILE;
+        this.player.dir = 'up';
+        this.cam.x = Math.max(0, this.player.x - this.W / 2);
+        this.cam.y = Math.max(0, this.player.y - this.H / 2);
+        this.updateHUD('THE MUSEUM · โถงจัดแสดง', 'เดินชมคลิปผลงานศิลปะรอบพิพิธภัณฑ์ (0/8)', true);
+        AudioEngine.playBGM('museum');
+
+        Dialogue.show([
+          { speaker: 'เหนือ', who: 'heroine', mood: 'surprised', text: 'ว้าว... ไส้ในของหอพัก The Muse คือพิพิธภัณฑ์ "The Museum" จริงๆ ด้วย!' },
+          { speaker: 'เหนือ', who: 'heroine', mood: 'happy', text: 'มีผลงานจัดแสดงตั้ง 8 ตำแหน่งแหนะ ลองเดินไปยืนหน้ากรอบรูปกับตู้กระจกแล้วกดชมดูดีกว่า!' }
+        ]);
+      },
+
+      onArtworkViewed(id) {
+        this.viewed.add(id);
+        this.updateHUD(
+          this.state === 'POST_RESCUE_EXPLORE' ? 'THE MUSEUM · รอบพิเศษกับชิน' : 'THE MUSEUM · โถงจัดแสดง',
+          this.state === 'POST_RESCUE_EXPLORE'
+            ? (this.viewed.has(7) ? 'เดินไปชมชิ้นสุดท้าย (THE MASTERPIECE) กับชิน!' : 'เดินชมผลงานที่เหลืออีก 2 ชิ้นกับชิน')
+            : `ชมคลิปผลงานแล้ว ${this.viewed.size}/8 ชิ้น`,
+          true
+        );
+
+        if (this.state === 'EXPLORE') {
+          AudioEngine.playBGM('museum');
+          // Trigger Blackout & Heist once 6 of 8 artworks have been viewed!
+          if (this.viewed.size >= 6) {
+            this.startBlackout();
+          }
+        } else if (this.state === 'POST_RESCUE_EXPLORE') {
+          AudioEngine.playBGM('romance');
+          if (id === 7) {
+            Dialogue.show([
+              { speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'มาดูชิ้นสุดท้าย (THE MASTERPIECE) ข้างๆ นี้กันเหนือ ชินเตรียมเซอร์ไพรส์ไว้ให้!' }
+            ]);
+          } else if (id === 8) {
+            this.startHangAnimation();
+          }
+        }
+      },
+
+      startBlackout() {
+        this.state = 'BLACKOUT';
+        this.flickerTimer = 0;
+        Input.clear();
+        setOverlay('interactHint', false);
+        AudioEngine.stopBGM();
+        AudioEngine.alarm();
+      },
+
+      spawnThiefFarthest() {
+        // Pick the farthest museum corner from Nuea so player has a fair head start
+        const corners = [
+          { x: 2.5 * TILE, y: 3.5 * TILE },
+          { x: 19.5 * TILE, y: 3.5 * TILE },
+          { x: 2.5 * TILE, y: 13.0 * TILE },
+          { x: 19.5 * TILE, y: 13.0 * TILE }
+        ];
+        let best = corners[0], maxD = -1;
+        for (const c of corners) {
+          const d = Math.hypot(c.x - this.player.x, c.y - this.player.y);
+          if (d > maxD) { maxD = d; best = c; }
+        }
+        this.thief.x = best.x;
+        this.thief.y = best.y;
+        this.thief.trail = [];
+      },
+
+      startChase() {
+        this.state = 'CHASE';
+        this.chaseTimer = 0;
+        this.chaseTelegraph = 1.2;
+        this.chasePhase = 1;
+        this.spawnThiefFarthest();
+        this.updateHUD('THE MUSEUM · ไฟดับ!', 'วิ่งหนีโจรแจ็ค! อย่าเพิ่งโดนจับ!', true);
+        setOverlay('chaseBanner', true);
+        document.getElementById('chaseBannerText').textContent = 'ALERT! โจรบุกพิพิธภัณฑ์! วิ่งหนีเร็ว!';
+        AudioEngine.playBGM('chase');
+      },
+
+      triggerCapture(ambushed = false) {
+        this.state = 'CAPTURE';
+        this.lastChaseTime = this.chaseTimer;
+        Input.clear();
+        setOverlay('chaseBanner', false);
+        AudioEngine.alarm();
+
+        const msg = ambushed
+          ? 'ฮ่าๆๆ! วิ่งเก่งนักนะ แต่ทางนี้มันมุมอับแล้ว จับตัวได้ซะที!'
+          : 'เสร็จฉันล่ะ! คิดว่าจะหนีโจรแจ็คพ้นเหรอ!';
+        Dialogue.show([
+          { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: msg },
+          { speaker: 'เหนือ', who: 'heroine', mood: 'scared', text: 'ปล่อยนะ! แกเป็นใคร เข้ามาปล้นพิพิธภัณฑ์ทำไม!' },
+          { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: 'อยากรอดออกไปงั้นเหรอ? งั้นมาเล่นเกมตอบคำถาม 10 ข้อกับฉัน... ถ้าตอบผิดครบ 3 ครั้ง ฉันไม่ปล่อยไว้แน่!' }
+        ], () => this.startQuiz());
+      },
+
+      startQuiz() {
+        this.state = 'QUIZ';
+        this.quizIdx = 0;
+        this.quizHearts = 3;
+        this.quizCorrectCount = 0;
+        this.quizLocked = false;
+        this.setLetterbox(false);
+        this.updateHUD('ห้องสอบสวนลับ', 'ตอบคำถามโจรแจ็คให้ครบ 10 ข้อ (ห้ามพลาดครบ 3 ครั้ง!)', false);
+        AudioEngine.playBGM('quiz');
+        setOverlay('quizOverlay', true);
+        this.renderQuizQuestion();
+      },
+
+      renderQuizHearts() {
+        const wrap = document.getElementById('quizHeartsWrap');
+        wrap.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const alive = i < this.quizHearts;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 8 8');
+          svg.setAttribute('class', `w-4 h-4 ${alive ? 'text-[#c94a58]' : 'text-[#2e3447]'}`);
+          svg.setAttribute('fill', 'currentColor');
+          svg.setAttribute('shape-rendering', 'crispEdges');
+          svg.innerHTML = '<rect x="1" y="1" width="2" height="2"/><rect x="5" y="1" width="2" height="2"/><rect x="0" y="2" width="8" height="3"/><rect x="1" y="5" width="6" height="1"/><rect x="2" y="6" width="4" height="1"/><rect x="3" y="7" width="2" height="1"/>';
+          wrap.appendChild(svg);
+        }
+      },
+
+      renderQuizQuestion() {
+        const item = QUESTIONS[this.quizIdx];
+        document.getElementById('quizProgress').textContent = `QUESTION ${this.quizIdx + 1} / ${QUESTIONS.length}`;
+        document.getElementById('quizQuestion').textContent = item.q;
+        document.getElementById('quizFeedback').textContent = '';
+        this.renderQuizHearts();
+
+        const box = document.getElementById('quizOptions');
+        box.innerHTML = '';
+        item.opts.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt px-2.5 py-1.5 text-[11px] sm:text-xs';
+          btn.innerHTML = `<span class="font-silk text-[10px] text-[#dbb674] mr-1.5">${idx + 1}.</span>${optText}`;
+          btn.onclick = () => this.answerQuiz(idx, btn);
+          box.appendChild(btn);
+        });
+        this.quizLocked = false;
+      },
+
+      answerQuiz(choiceIdx, btnEl) {
+        if (this.quizLocked) return;
+        this.quizLocked = true;
+        const item = QUESTIONS[this.quizIdx];
+        const allBtns = document.querySelectorAll('#quizOptions button');
+        allBtns.forEach((b) => (b.disabled = true));
+
+        const isLastQ = this.quizIdx === QUESTIONS.length - 1;
+        const isCorrect = !isLastQ && choiceIdx === item.correct;
+
+        if (isCorrect) {
+          this.quizCorrectCount++;
+          btnEl.classList.add('opt-correct');
+          document.getElementById('quizFeedback').textContent = 'โจรแจ็ค: ชิ! ตอบถูกซะด้วย... ไปข้อต่อไป!';
+          AudioEngine.correct();
+          setTimeout(() => {
+            this.quizIdx++;
+            this.renderQuizQuestion();
+          }, 950);
+        } else {
+          btnEl.classList.add('opt-wrong');
+          if (!isLastQ && item.correct >= 0 && allBtns[item.correct]) {
+            allBtns[item.correct].classList.add('opt-correct');
+          }
+          this.quizHearts = Math.max(0, this.quizHearts - 1);
+          this.renderQuizHearts();
+          this.cam.shake = 4;
+          AudioEngine.wrong();
+
+          if (isLastQ) {
+            document.getElementById('quizFeedback').textContent = 'โจรแจ็ค: ฮ่าๆๆๆ! ผิดเต็มๆ! เตรียมตัวโดนจัดการได้เลย!';
+            setTimeout(() => {
+              setOverlay('quizOverlay', false);
+              this.startRescue('q10');
+            }, 1100);
+          } else if (this.quizHearts <= 0) {
+            // No retry system: 3 wrongs -> straight to Shin Rescue!
+            document.getElementById('quizFeedback').textContent = 'โจรแจ็ค: ผิดครบ 3 ครั้งแล้ว! หมดเวลาสนุกแล้ว!';
+            setTimeout(() => {
+              setOverlay('quizOverlay', false);
+              this.startRescue('hearts');
+            }, 1100);
+          } else {
+            document.getElementById('quizFeedback').textContent = `โจรแจ็ค: ผิด! เหลือโอกาสอีกแค่ ${this.quizHearts} ครั้งนะ!`;
+            setTimeout(() => {
+              this.quizIdx++;
+              this.renderQuizQuestion();
+            }, 1100);
+          }
+        }
+      },
+
+      startRescue(reason = 'q10') {
+        this.state = 'RESCUE';
+        this.rescuePhase = 0;
+        this.rescueTimer = 0;
+        this.lastRescueCount = 4;
+        this.heroX = -24;
+        this.thiefFlyX = 0;
+        this.thiefFlyY = 0;
+        this.flashAlpha = 0;
+        this.setLetterbox(true);
+        AudioEngine.cockGun();
+        AudioEngine.playBGM('danger');
+
+        const lines = reason === 'hearts'
+          ? [
+              { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: 'ฮ่าๆๆ! พลาดครบ 3 ครั้งแล้ว! หมดเวลาสนุกแล้ว... นับถอยหลัง 3 วิ เตรียมตัวบอกลาโลกนี้ได้เลย!' },
+              { speaker: 'เหนือ', who: 'heroine', mood: 'scared', text: 'อย่านะ! เอาปืนลงเดี๋ยวนี้ ช่วยด้วย!!' }
+            ]
+          : [
+              { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: 'ฮ่าๆๆ! ผิด! ใครมันจะไปจำเลขบัตรประชาชนแม่คนอื่นได้ฟะ! (ความจริงฉันก็มั่วเหมือนกันแหละ!)' },
+              { speaker: 'เหนือ', who: 'heroine', mood: 'scared', text: 'ขี้โกงนี่นา! ถามอะไรแบบนั้น ใครจะไปตอบถูกได้ล่ะ!' },
+              { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: 'หมดเวลาสนุกแล้ว... ฉันจะนับ 3... 2... 1... เตรียมตัวบอกลาโลกนี้ได้เลย!' }
+            ];
+
+        Dialogue.show(lines, () => {
+          this.rescuePhase = 1;
+          this.rescueTimer = 0;
+          this.lastRescueCount = 4;
+          AudioEngine.cockGun();
+        });
+      },
+
+      startPostRescueExplore() {
+        this.state = 'POST_RESCUE_EXPLORE';
+        this.lightsOn = true;
+        this.setLetterbox(false);
+        this.player.x = 13.5 * TILE;
+        this.player.y = 5.0 * TILE;
+        this.player.dir = 'up';
+        this.heroCompanion.x = 12.2 * TILE;
+        this.heroCompanion.y = 5.4 * TILE;
+        this.heroCompanion.dir = 'up';
+        this.updateHUD('THE MUSEUM · รอบพิเศษกับชิน', 'เดินชมผลงานอีก 2 ชิ้นที่เหลือกับชิน (ด้านบน)', true);
+        AudioEngine.playBGM('romance');
+
+        Dialogue.show([
+          { speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'ไฟกลับมาสว่างแล้ว! ผลงานชิ้นที่ 7 กับ 8 ด้านบนเปิดผ้าคลุมแล้ว เดินไปดูด้วยกันนะเหนือ!' }
+        ]);
+      },
+
+      startHangAnimation() {
+        this.state = 'HANGING_ART';
+        this.hangTimer = 0;
+        this.photoHungOnWall = false;
+        Input.clear();
+        setOverlay('interactHint', false);
+        this.setLetterbox(true);
+
+        this.player.x = 15.1 * TILE;
+        this.player.y = 4.3 * TILE;
+        this.player.dir = 'up';
+        this.player.vx = 0; this.player.vy = 0;
+        this.heroCompanion.x = 16.0 * TILE;
+        this.heroCompanion.y = 4.3 * TILE;
+        this.heroCompanion.dir = 'up';
+        this.heroCompanion.vx = 0; this.heroCompanion.vy = 0;
+
+        AudioEngine.hangArt();
+        AudioEngine.playBGM('romance');
+      },
+
+      startEnding() {
+        this.state = 'ENDING';
+        this.setLetterbox(false);
+        this.updateHUD('THE MUSEUM · 8TH ANNIVERSARY', 'สุขสันต์วันครบรอบ 8 ปี เหนือ & ชิน', false);
+        document.getElementById('statExhibits').textContent = `${this.viewed.size}/8`;
+        document.getElementById('statChase').textContent = `${this.lastChaseTime.toFixed(1)}s`;
+        document.getElementById('statQuiz').textContent = `${this.quizCorrectCount}/10`;
+        setOverlay('endingOverlay', true);
+        AudioEngine.playBGM('romance');
+      },
+
+      /* ======================================================================
+         UPDATE LOOP
+         ====================================================================== */
+      update(dt) {
+        this.elapsed += dt;
+        if (this.cam.shake > 0) this.cam.shake = Math.max(0, this.cam.shake - dt * 12);
+
+        Dialogue.update(dt);
+        VideoPlayer.updateProcedural(dt);
+
+        // Update particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        if (this.state === 'DORM_INTRO') {
+          this.dormTimer += dt;
+          if (this.dormTimer > 1.1 && !this.dormGlow) {
+            this.dormGlow = true;
+            AudioEngine.chime();
+          }
+          if (this.dormTimer > 2.2 && !this.dormWake) {
+            this.dormWake = true;
+            this.state = 'DORM_EXPLORE';
+            Dialogue.show([
+              { speaker: 'เหนือ', who: 'heroine', mood: 'surprised', text: 'หืม...? เที่ยงคืนพอดีเลย เมื่อกี้เสียงกระดิ่งมาจากไหนกันนะ?' },
+              { speaker: 'เหนือ', who: 'heroine', mood: 'neutral', text: 'เอ๊ะ! หลังชั้นหนังสือป้าย "The Muse" ในห้อง 1706 มีแสงสีทองส่องออกมาด้วย ลองเดินไปดูใกล้ๆ ดีกว่า!' }
+            ]);
+          }
+        } else if (this.state === 'DORM_EXPLORE') {
+          if (!Dialogue.active && document.getElementById('plaqueModal').classList.contains('hidden')) {
+            this.movePlayerWithSlide(dt, true);
+            const near = this.getNearbyInteractable();
+            setOverlay('interactHint', !!near);
+            if (near) document.getElementById('interactHintText').textContent = near.label;
+            // Auto-enter portal if player walks straight into the open doorway
+            if (this.portalOpen && Math.hypot(this.player.x - 6 * TILE, this.player.y - 2.1 * TILE) < 12) {
+              this.enterPortal();
+            }
+          } else {
+            setOverlay('interactHint', false);
+          }
+        } else if (this.state === 'PORTAL_OPENING') {
+          this.portalSlide = Math.min(1, this.portalSlide + dt * 1.1);
+          if (this.portalSlide >= 1) {
+            this.portalOpen = true;
+            this.state = 'DORM_EXPLORE';
+            this.updateHUD('THE MUSE · ห้อง 1706', 'เดินเข้าประตูมิติ "The Museum" หลังชั้นหนังสือ!', false);
+            Dialogue.show([
+              { speaker: 'เหนือ', who: 'heroine', mood: 'surprised', text: 'ชั้นหนังสือเลื่อนเปิดเป็นประตูมิติจริงๆ ด้วย! ลองเดินเข้าไปดูข้างในกันเถอะ!' }
+            ]);
+          }
+        } else if (this.state === 'DORM_WARPING') {
+          this.warpAlpha = Math.min(1, this.warpAlpha + dt * 1.4);
+          if (this.warpAlpha >= 1) this.enterMuseum();
+        } else if (this.state === 'EXPLORE' || this.state === 'POST_RESCUE_EXPLORE') {
+          if (!Dialogue.active && document.getElementById('videoModal').classList.contains('hidden')) {
+            this.movePlayerWithSlide(dt, false);
+            const near = this.getNearbyInteractable();
+            setOverlay('interactHint', !!near);
+            if (near) document.getElementById('interactHintText').textContent = near.label;
+          } else {
+            setOverlay('interactHint', false);
+          }
+
+          // Shin follows smoothly beside Nuea in Post-Rescue mode
+          if (this.state === 'POST_RESCUE_EXPLORE') {
+            const dx = this.player.x - 18 - this.heroCompanion.x;
+            const dy = this.player.y + 4 - this.heroCompanion.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 6) {
+              const spd = Math.min(this.player.speed * 0.95, dist * 4);
+              this.heroCompanion.vx = (dx / dist) * spd;
+              this.heroCompanion.vy = (dy / dist) * spd;
+              this.heroCompanion.x += this.heroCompanion.vx * dt;
+              this.heroCompanion.y += this.heroCompanion.vy * dt;
+              this.heroCompanion.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+            } else {
+              this.heroCompanion.vx = this.heroCompanion.vy = 0;
+            }
+          }
+        } else if (this.state === 'BLACKOUT') {
+          this.flickerTimer += dt;
+          this.lightsOn = Math.floor(this.flickerTimer * 12) % 2 === 0 && this.flickerTimer < 1.1;
+          if (this.flickerTimer >= 1.5) {
+            this.lightsOn = false;
+            this.state = 'BLACKOUT_DLG';
+            Dialogue.show([
+              { speaker: 'เหนือ', who: 'heroine', mood: 'scared', text: 'ว้าย! จู่ๆ ไฟในพิพิธภัณฑ์ก็ดับหมดเลย! ยังดูไม่ครบ 8 ชิ้นเลยนะ!' },
+              { speaker: 'โจรแจ็ค', who: 'boss', mood: 'smug', text: 'ฮ่าๆๆๆ! คืนนี้พิพิธภัณฑ์นี้เป็นของฉันแล้ว! เฮ้ย มีคนอยู่ในนี้ด้วยเหรอ จับตัวไว้!' },
+              { speaker: 'เหนือ', who: 'heroine', mood: 'scared', text: 'แย่แล้ว มีโจรบุกเข้ามา! ต้องรีบวิ่งหนีแล้ว!' }
+            ], () => this.startChase());
+          }
+        } else if (this.state === 'CHASE') {
+          this.movePlayerWithSlide(dt, false);
+          this.chaseTimer += dt;
+
+          if (this.chaseTelegraph > 0) {
+            this.chaseTelegraph -= dt;
+          } else {
+            // 3-Phase Chase Logic: Fair dodgeable start -> Faster Phase 2 -> Inevitable Ambush at 18s
+            if (this.chaseTimer > 9 && this.chasePhase === 1) {
+              this.chasePhase = 2;
+              document.getElementById('chaseBannerText').textContent = 'ระวัง! โจรแจ็คเร่งฝีเท้าเร็วขึ้นแล้ว!';
+              AudioEngine.alarm();
+            }
+            if (this.chaseTimer >= 18) {
+              this.triggerCapture(true);
+              return;
+            }
+
+            const thiefSpeed = this.chasePhase === 1 ? this.player.speed * 0.72 : this.player.speed * 0.96;
+            const dx = this.player.x - this.thief.x;
+            const dy = this.player.y - this.thief.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 13) {
+              this.triggerCapture(false);
+              return;
+            }
+
+            const tx = this.thief.x + (dx / dist) * thiefSpeed * dt;
+            const ty = this.thief.y + (dy / dist) * thiefSpeed * dt;
+            if (!this.isBlocked(tx, this.thief.y, false)) this.thief.x = tx;
+            if (!this.isBlocked(this.thief.x, ty, false)) this.thief.y = ty;
+            this.thief.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+
+            if (Math.floor(this.elapsed * 18) % 2 === 0) {
+              this.thief.trail.push({ x: this.thief.x, y: this.thief.y, a: 0.45 });
+              if (this.thief.trail.length > 6) this.thief.trail.shift();
+            }
+            this.thief.trail.forEach((tr) => (tr.a *= 0.92));
+          }
+        } else if (this.state === 'RESCUE') {
+          if (this.rescuePhase === 1) {
+            this.rescueTimer += dt;
+            const countNum = Math.max(1, 3 - Math.floor(this.rescueTimer));
+            if (countNum !== this.lastRescueCount && this.rescueTimer < 2.9) {
+              this.lastRescueCount = countNum;
+              this.cam.shake = 3.2;
+              AudioEngine.countdownTick(countNum);
+            }
+            if (this.rescueTimer > 2.95) {
+              this.rescuePhase = 2;
+              this.rescueTimer = 0;
+              this.flashAlpha = 1;
+              this.cam.shake = 6;
+              AudioEngine.slash();
+              AudioEngine.playBGM('rescue');
+            }
+          } else if (this.rescuePhase === 2) {
+            this.rescueTimer += dt;
+            this.heroX += (124 - this.heroX) * Math.min(1, dt * 11);
+            this.flashAlpha = Math.max(0, this.flashAlpha - dt * 2.5);
+            this.thiefFlyX += dt * 195;
+            this.thiefFlyY -= dt * 75;
+            if (this.rescueTimer > 1.35) {
+              this.rescuePhase = 3;
+              Dialogue.show([
+                { speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'ไม่เป็นไรแล้วนะเหนือ ชินมาช่วยแล้ว!' },
+                { speaker: 'เหนือ', who: 'heroine', mood: 'surprised', text: 'ชิน! ขอบคุณนะ... นึกว่าจะไม่รอดซะแล้ว' },
+                { speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'ชินเห็นแสงประหลาดจากห้อง 1706 หอพัก The Muse เลยรีบตามเข้ามา... โจรไปแล้วล่ะ ป่ะ ชินพาไปดูผลงานศิลปะอีก 2 ชิ้นที่เหลือกัน!' }
+              ], () => this.startPostRescueExplore());
+            }
+          }
+        } else if (this.state === 'HANGING_ART') {
+          this.hangTimer += dt;
+          if (this.hangTimer >= 2.35 && !this.photoHungOnWall) {
+            this.photoHungOnWall = true;
+            this.cam.shake = 2;
+            AudioEngine.chime();
+            const wx = 15.5 * TILE, wy = 1.5 * TILE;
+            for (let i = 0; i < 24; i++) {
+              const ang = (Math.PI * 2 * i) / 24;
+              const spd = 14 + Math.random() * 24;
+              this.particles.push({
+                x: wx, y: wy,
+                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                life: 0.7 + Math.random() * 0.4,
+                col: i % 3 === 0 ? '#d48c99' : i % 3 === 1 ? '#dbb674' : '#78c7d4'
+              });
+            }
+          }
+          if (this.hangTimer >= 3.9 && !Dialogue.active) {
+            this.state = 'HANGING_DONE';
+            Dialogue.show([
+              { speaker: 'ชิน', who: 'hero', mood: 'happy', text: 'สุขสันต์วันครบรอบ 8 ปีนะเหนือ... ภาพที่แขวนอยู่ตรงนี้คือผลงานศิลปะที่เจ๋งและมีค่าที่สุดในพิพิธภัณฑ์นี้เลย' },
+              { speaker: 'เหนือ', who: 'heroine', mood: 'happy', text: 'สุขสันต์วันครบรอบนะชิน! ขอบคุณที่อยู่ข้างๆ กันมาตลอด 8 ปีเลยนะ' }
+            ], () => this.startEnding());
+          }
+        }
+
+        // Smooth camera follow in Museum states
+        if (['EXPLORE', 'POST_RESCUE_EXPLORE', 'HANGING_ART', 'HANGING_DONE', 'BLACKOUT', 'BLACKOUT_DLG', 'CHASE', 'CAPTURE'].includes(this.state)) {
+          const targetX = (this.state === 'HANGING_ART' || this.state === 'HANGING_DONE') ? 15.5 * TILE : this.player.x;
+          const targetY = (this.state === 'HANGING_ART' || this.state === 'HANGING_DONE') ? 3.2 * TILE : this.player.y;
+          const tx = Math.max(0, Math.min(MUS_COLS * TILE - this.W, targetX - this.W / 2));
+          const ty = Math.max(0, Math.min(MUS_ROWS * TILE - this.H, targetY - this.H / 2));
+          this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 8);
+          this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 8);
+        }
+      },
+
+      /* ======================================================================
+         RENDER PIPELINE
+         ====================================================================== */
+      render() {
+        const ctx = this.ctx;
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#0c0e17';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const sx = this.cam.shake ? Math.round((Math.random() - 0.5) * this.cam.shake * 2) : 0;
+        const sy = this.cam.shake ? Math.round((Math.random() - 0.5) * this.cam.shake * 2) : 0;
+
+        // 1. Draw 2x Crisp Pixel Art World
+        ctx.save();
+        ctx.scale(this.SCALE, this.SCALE);
+        ctx.translate(sx, sy);
+
+        if (this.state.startsWith('DORM') || this.state === 'PORTAL_OPENING') {
+          this.drawDorm(ctx);
+        } else if (['EXPLORE', 'POST_RESCUE_EXPLORE', 'HANGING_ART', 'HANGING_DONE', 'BLACKOUT', 'BLACKOUT_DLG', 'CHASE', 'CAPTURE'].includes(this.state)) {
+          this.drawMuseum(ctx);
+          if (this.state === 'HANGING_ART') {
+            this.drawHangingArtAnimation(ctx);
+          }
+        } else if (this.state === 'QUIZ' || this.state === 'RESCUE') {
+          this.drawInterrogation(ctx);
+        } else if (this.state === 'ENDING') {
+          this.drawEnding(ctx);
+        }
+        ctx.restore();
+
+        // 2. Native-Resolution Crisp Labels for Muji Room 1706 Signs
+        if (this.state.startsWith('DORM') || this.state === 'PORTAL_OPENING') {
+          const ox = Math.round((this.W - DORM_COLS * TILE) / 2);
+          const oy = Math.round((this.H - DORM_ROWS * TILE) / 2);
+          ctx.save();
+          ctx.textAlign = 'center';
+
+          // Crisp "ห้อง 1706" Muji wall plaque on upper-left wall
+          const rX = (ox + 3.0 * TILE + sx) * this.SCALE;
+          const rY = (oy + 1.05 * TILE + sy) * this.SCALE;
+          ctx.fillStyle = '#5c4b3b';
+          ctx.font = '600 11px "Prompt", sans-serif';
+          ctx.fillText('ห้อง 1706', rX, rY);
+
+          // Crisp "The Muse" (or "The Museum") plaque above bookshelf
+          const pX = (ox + 6.0 * TILE + sx) * this.SCALE;
+          const pY = (oy + 0.85 * TILE + sy) * this.SCALE;
+          ctx.fillStyle = this.portalOpen ? '#78c7d4' : '#dbb674';
+          ctx.font = '700 11px "Silkscreen", monospace';
+          ctx.fillText(this.portalOpen ? 'THE MUSEUM' : 'The Muse', pX, pY);
+          ctx.restore();
+        }
+      },
+
+      // ACT 0: MUJI-STYLE DORM ROOM 1706 ("THE MUSE")
+      drawDorm(ctx) {
+        const ox = Math.round((this.W - DORM_COLS * TILE) / 2);
+        const oy = Math.round((this.H - DORM_ROWS * TILE) / 2);
+
+        ctx.fillStyle = '#0c0e17';
+        ctx.fillRect(0, 0, this.W, this.H);
+
+        ctx.save();
+        ctx.translate(ox, oy);
+
+        // Clean MUJI off-white walls & warm oak wood floor
+        ctx.fillStyle = '#f4f1ea';
+        ctx.fillRect(TILE, 0, (DORM_COLS - 2) * TILE, 2 * TILE);
+        ctx.fillStyle = '#ded7c8';
+        ctx.fillRect(TILE, 2 * TILE - 2, (DORM_COLS - 2) * TILE, 2);
+
+        // Light birch/oak wood floor planks
+        for (let y = 2; y < DORM_ROWS - 1; y++) {
+          for (let x = 1; x < DORM_COLS - 1; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? '#e5d5be' : '#decbb0';
+            ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+            ctx.fillStyle = '#d4be9f';
+            ctx.fillRect(x * TILE, y * TILE + TILE - 1, TILE, 1);
+          }
+        }
+
+        // Woven Muji cream rug in center
+        ctx.fillStyle = '#f2ede2';
+        ctx.fillRect(4 * TILE, 4 * TILE, 4 * TILE, 2.5 * TILE);
+        ctx.fillStyle = '#d9cfb8';
+        ctx.fillRect(4 * TILE + 2, 4 * TILE + 2, 4 * TILE - 4, 2.5 * TILE - 4);
+        ctx.fillStyle = '#f5f1e8';
+        ctx.fillRect(4 * TILE + 4, 4 * TILE + 4, 4 * TILE - 8, 2.5 * TILE - 8);
+
+        // Wall Frame: "ห้อง 1706" plaque (text rendered crisp at 2x above)
+        ctx.fillStyle = '#c4ab8c';
+        ctx.fillRect(2 * TILE - 2, 7, 2 * TILE + 4, 13);
+        ctx.fillStyle = '#faf7f0';
+        ctx.fillRect(2 * TILE, 9, 2 * TILE, 9);
+
+        // Window with moonlight & sheer curtain on right wall
+        ctx.fillStyle = '#1b2640';
+        ctx.fillRect(8.2 * TILE, 4, 2.2 * TILE, 22);
+        ctx.fillStyle = '#f2e8c9'; // Crescent moon
+        ctx.fillRect(8.6 * TILE, 8, 5, 5);
+        ctx.fillStyle = '#e8e2d5'; // Sheer curtain
+        ctx.fillRect(8.2 * TILE, 4, 5, 22);
+        ctx.fillRect(10.1 * TILE, 4, 5, 22);
+        PixelSprites.drawDitherRect(ctx, 8 * TILE, 2 * TILE, 2.6 * TILE, 2.5 * TILE, 'rgba(235, 240, 255, 0.16)', 2);
+
+        // Secret Portal behind Bookshelf
+        if (this.dormGlow || this.portalSlide > 0 || this.portalOpen) {
+          const glowR = 14 + Math.sin(this.elapsed * 5) * 2;
+          PixelSprites.drawDitherRect(ctx, 5 * TILE - 4, TILE - 2, 2 * TILE + 8, TILE + 12, 'rgba(219, 182, 116, 0.25)', 2);
+          if (this.portalSlide > 0 || this.portalOpen) {
+            ctx.fillStyle = '#121a2e';
+            ctx.fillRect(5 * TILE + 2, TILE + 2, 2 * TILE - 4, TILE + 2);
+            ctx.fillStyle = '#78c7d4';
+            ctx.fillRect(5 * TILE + 5, TILE + 5, 2 * TILE - 10, TILE - 4);
+            ctx.fillStyle = '#dbb674';
+            const spin = Math.round(Math.sin(this.elapsed * 8) * 3);
+            ctx.fillRect(6 * TILE - 3 + spin, TILE + 8, 6, 4);
+          }
+        }
+
+        // Bookshelf (slides right when portal opens!)
+        const slidePx = Math.round(this.portalSlide * 2.2 * TILE);
+        ctx.fillStyle = '#b5946d';
+        ctx.fillRect(5 * TILE + slidePx, TILE + 2, 2 * TILE, TILE + 2);
+        ctx.fillStyle = '#8c6e4d';
+        ctx.fillRect(5 * TILE + 2 + slidePx, TILE + 4, 2 * TILE - 4, 5);
+        ctx.fillRect(5 * TILE + 2 + slidePx, TILE + 11, 2 * TILE - 4, 5);
+        // Minimal books
+        ctx.fillStyle = '#e6e2d8'; ctx.fillRect(5 * TILE + 4 + slidePx, TILE + 5, 3, 4);
+        ctx.fillStyle = '#d48c99'; ctx.fillRect(5 * TILE + 9 + slidePx, TILE + 5, 3, 4);
+        ctx.fillStyle = '#78c7d4'; ctx.fillRect(5 * TILE + 15 + slidePx, TILE + 12, 4, 4);
+
+        // Gold "The Muse" Plaque backing above bookshelf
+        ctx.fillStyle = '#241e1a';
+        ctx.fillRect(4.5 * TILE, 2, 3 * TILE, 12);
+        ctx.fillStyle = this.portalOpen ? '#78c7d4' : '#dbb674';
+        ctx.fillRect(4.5 * TILE, 2, 3 * TILE, 1);
+        ctx.fillRect(4.5 * TILE, 13, 3 * TILE, 1);
+
+        // Low Muji Wooden Bed (left)
+        ctx.fillStyle = '#c4a47c'; ctx.fillRect(TILE + 2, 2 * TILE + 2, 2 * TILE - 2, 3 * TILE - 2);
+        ctx.fillStyle = '#f7f5f0'; ctx.fillRect(TILE + 4, 2 * TILE + 4, 2 * TILE - 6, 12); // Pillow
+        ctx.fillStyle = '#ded6c8'; ctx.fillRect(TILE + 4, 2 * TILE + 16, 2 * TILE - 6, 2 * TILE - 4); // Linen blanket
+
+        // Digital Clock blinking 00:00 on desk
+        ctx.fillStyle = '#c4a47c'; ctx.fillRect(9 * TILE, 2 * TILE + 2, 2 * TILE - 2, 1.5 * TILE);
+        ctx.fillStyle = '#242938'; ctx.fillRect(9.2 * TILE, 2 * TILE + 4, 12, 7);
+        if (Math.floor(this.elapsed * 2) % 2 === 0) {
+          ctx.fillStyle = '#78c7d4';
+          ctx.fillRect(9.3 * TILE + 1, 2 * TILE + 6, 8, 3);
+        }
+        // Minimal white Muji desk lamp
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(10.2 * TILE, 2 * TILE + 2, 6, 6);
+        ctx.fillStyle = '#dbb674'; ctx.fillRect(10.4 * TILE, 2 * TILE + 8, 2, 4);
+
+        // White Ceramic Plant Pot (bottom-left)
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(TILE + 4, 7 * TILE + 4, 8, 8);
+        ctx.fillStyle = '#6ba376'; ctx.fillRect(TILE + 3, 7 * TILE - 2, 10, 7);
+
+        // Room Door (bottom center, locked)
+        ctx.fillStyle = '#b5946d'; ctx.fillRect(5.5 * TILE, (DORM_ROWS - 1) * TILE - 3, TILE, 4);
+        ctx.fillStyle = '#dbb674'; ctx.fillRect(6.2 * TILE, (DORM_ROWS - 1) * TILE - 2, 2, 2);
+
+        // Draw Nuea
+        PixelSprites.drawChar(ctx, this.player.x, this.player.y, 'heroine', {
+          moving: !!(this.player.vx || this.player.vy),
+          dir: this.player.dir,
+          time: this.elapsed
+        });
+
+        // Wake-up "!" or "Zzz" indicator during intro
+        if (this.state === 'DORM_INTRO') {
+          if (!this.dormGlow) {
+            ctx.fillStyle = '#8c8375';
+            ctx.fillRect(this.player.x + 4, this.player.y - 26 - Math.round(Math.sin(this.elapsed * 4) * 2), 3, 1);
+            ctx.fillRect(this.player.x + 5, this.player.y - 25 - Math.round(Math.sin(this.elapsed * 4) * 2), 1, 1);
+            ctx.fillRect(this.player.x + 4, this.player.y - 24 - Math.round(Math.sin(this.elapsed * 4) * 2), 3, 1);
+          } else {
+            ctx.fillStyle = '#dbb674';
+            ctx.fillRect(this.player.x - 1, this.player.y - 31, 2, 5);
+            ctx.fillRect(this.player.x - 1, this.player.y - 25, 2, 2);
+          }
+        }
+
+        // Room outer border frame
+        ctx.strokeStyle = '#2e3447';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(TILE, 0, (DORM_COLS - 2) * TILE, (DORM_ROWS - 1) * TILE);
+
+        ctx.restore();
+
+        // Subtle warm midnight tint
+        ctx.fillStyle = 'rgba(18, 22, 38, 0.16)';
+        ctx.fillRect(0, 0, this.W, this.H);
+
+        // Portal warp fade-to-gold
+        if (this.warpAlpha > 0) {
+          ctx.fillStyle = `rgba(219, 182, 116, ${this.warpAlpha})`;
+          ctx.fillRect(0, 0, this.W, this.H);
+        }
+      },
+
+      // ACT 1–3 & 6: DETAILED PIXEL MUSEUM
+      drawMuseum(ctx) {
+        ctx.save();
+        ctx.translate(-Math.round(this.cam.x), -Math.round(this.cam.y));
+
+        // Museum Wallpaper & Wainscoting Top Wall
+        ctx.fillStyle = '#1b2030';
+        ctx.fillRect(TILE, 0, (MUS_COLS - 2) * TILE, 2.2 * TILE);
+        ctx.fillStyle = '#293045';
+        ctx.fillRect(TILE, 1.5 * TILE, (MUS_COLS - 2) * TILE, 0.7 * TILE);
+        ctx.fillStyle = '#dbb674';
+        ctx.fillRect(TILE, 1.5 * TILE, (MUS_COLS - 2) * TILE, 1);
+
+        // Marble Floor Grid
+        for (let y = 2; y < MUS_ROWS - 1; y++) {
+          for (let x = 1; x < MUS_COLS - 1; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? '#222738' : '#1e2333';
+            ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+          }
+        }
+
+        // Grand Red Carpet with Gold Trim
+        ctx.fillStyle = '#5c2632';
+        ctx.fillRect(10 * TILE, 3 * TILE, 2 * TILE, 12 * TILE);
+        ctx.fillRect(3 * TILE, 8.5 * TILE, 16 * TILE, 1.5 * TILE);
+        ctx.fillStyle = '#b88c4a';
+        ctx.fillRect(10 * TILE, 3 * TILE, 1, 12 * TILE);
+        ctx.fillRect(12 * TILE - 1, 3 * TILE, 1, 12 * TILE);
+
+        // Blinking CCTV Cameras on wall
+        const cctvBlink = Math.floor(this.elapsed * 2) % 2 === 0;
+        [2, 19].forEach((tx) => {
+          ctx.fillStyle = '#8c8375'; ctx.fillRect(tx * TILE, 8, 6, 4);
+          if (cctvBlink) { ctx.fillStyle = '#c94a58'; ctx.fillRect(tx * TILE + 4, 9, 1, 1); }
+        });
+
+        // Pillars, Benches, Reception Desk
+        for (const o of this.musWalls) {
+          if (o.w === 1 && o.h === 1 && (o.y === 5 || o.y === 10)) {
+            // Corinthian Pillar
+            ctx.fillStyle = '#cfc8b8'; ctx.fillRect(o.x * TILE + 2, o.y * TILE - 6, 12, 20);
+            ctx.fillStyle = '#e6e2d8'; ctx.fillRect(o.x * TILE + 1, o.y * TILE - 8, 14, 3);
+            ctx.fillStyle = '#8c8375'; ctx.fillRect(o.x * TILE + 4, o.y * TILE - 5, 2, 18);
+            ctx.fillRect(o.x * TILE + 10, o.y * TILE - 5, 2, 18);
+          } else if (o.w === 2 && o.h === 1) {
+            // Gallery Bench
+            ctx.fillStyle = '#6b4736'; ctx.fillRect(o.x * TILE, o.y * TILE + 3, 2 * TILE, 10);
+            ctx.fillStyle = '#8f634a'; ctx.fillRect(o.x * TILE + 2, o.y * TILE + 4, 2 * TILE - 4, 6);
+          } else if (o.w === 4) {
+            // Reception Desk
+            ctx.fillStyle = '#47362b'; ctx.fillRect(o.x * TILE, o.y * TILE, 4 * TILE, TILE);
+            ctx.fillStyle = '#dbb674'; ctx.fillRect(o.x * TILE, o.y * TILE, 4 * TILE, 2);
+          }
+        }
+
+        // 8 Anniversary Exhibits
+        for (const a of ARTWORKS) {
+          const px = a.tx * TILE, py = a.ty * TILE;
+          const seen = this.viewed.has(a.id);
+          const isFinaleLocked = (!['POST_RESCUE_EXPLORE', 'HANGING_ART', 'HANGING_DONE'].includes(this.state) && (a.id === 7 || a.id === 8));
+
+          if (this.lightsOn) {
+            const spotCol = (['POST_RESCUE_EXPLORE', 'HANGING_ART', 'HANGING_DONE'].includes(this.state) && (a.id === 7 || a.id === 8))
+              ? 'rgba(120, 199, 212, 0.22)'
+              : 'rgba(219, 182, 116, 0.14)';
+            PixelSprites.drawDitherRect(ctx, px - 6, py - 4, TILE + 12, TILE + 16, spotCol, 2);
+          }
+
+          if (a.kind === 'wall') {
+            ctx.fillStyle = '#dbb674'; ctx.fillRect(px - 2, py - 14, TILE + 4, 14);
+            if (isFinaleLocked) {
+              ctx.fillStyle = '#6e3542'; ctx.fillRect(px, py - 12, TILE, 10);
+              ctx.fillStyle = '#b88c4a'; ctx.fillRect(px + 7, py - 9, 2, 4);
+            } else if (a.id === 8 && this.photoHungOnWall && this.capturedPhotoCanvas) {
+              ctx.drawImage(this.capturedPhotoCanvas, px, py - 12, TILE, 10);
+            } else {
+              ctx.fillStyle = '#161a26'; ctx.fillRect(px, py - 12, TILE, 10);
+              ctx.fillStyle = a.id === 1 ? '#c94a58' : a.id === 2 ? '#78c7d4' : a.id === 7 ? '#6ba376' : '#d48c99';
+              ctx.fillRect(px + 2, py - 10, TILE - 4, 6);
+              ctx.fillStyle = '#dbb674'; ctx.fillRect(px + 6, py - 8, 4, 3);
+            }
+          } else {
+            ctx.fillStyle = '#cfc8b8'; ctx.fillRect(px + 2, py + 2, 12, 12);
+            ctx.fillStyle = '#78c7d4'; ctx.fillRect(px + 3, py - 4, 10, 8);
+            ctx.fillStyle = '#dbb674'; ctx.fillRect(px + 6, py - 2, 4, 5);
+            ctx.fillStyle = '#e6e2d8'; ctx.fillRect(px + 4, py - 3, 1, 6);
+          }
+
+          // Pixel checkmark badge if viewed
+          if (seen) {
+            ctx.fillStyle = '#0c0e17'; ctx.fillRect(px + 12, py - 16, 6, 6);
+            ctx.fillStyle = '#6cc48c';
+            ctx.fillRect(px + 13, py - 13, 1, 2); ctx.fillRect(px + 14, py - 12, 1, 1); ctx.fillRect(px + 15, py - 14, 2, 2);
+          }
+        }
+
+        // Depth-sorted Characters
+        const ents = [
+          { y: this.guard.y, fn: () => PixelSprites.drawChar(ctx, this.guard.x, this.guard.y, 'guard', { time: this.elapsed }) },
+          { y: this.player.y, fn: () => PixelSprites.drawChar(ctx, this.player.x, this.player.y, 'heroine', { moving: !!(this.player.vx || this.player.vy), dir: this.player.dir, time: this.elapsed }) }
+        ];
+        if (['POST_RESCUE_EXPLORE', 'HANGING_ART', 'HANGING_DONE'].includes(this.state)) {
+          ents.push({ y: this.heroCompanion.y, fn: () => PixelSprites.drawChar(ctx, this.heroCompanion.x, this.heroCompanion.y, 'hero', { moving: !!(this.heroCompanion.vx || this.heroCompanion.vy), dir: this.heroCompanion.dir, time: this.elapsed }) });
+        }
+        if (this.state === 'CHASE' || this.state === 'CAPTURE') {
+          ents.push({
+            y: this.thief.y,
+            fn: () => {
+              this.thief.trail.forEach((tr) => {
+                ctx.save(); ctx.globalAlpha = tr.a;
+                PixelSprites.drawChar(ctx, tr.x, tr.y, 'boss', { dir: this.thief.dir, time: this.elapsed });
+                ctx.restore();
+              });
+              PixelSprites.drawChar(ctx, this.thief.x, this.thief.y, 'boss', { moving: this.chaseTelegraph <= 0, dir: this.thief.dir, time: this.elapsed });
+              if (this.chaseTelegraph > 0) {
+                ctx.fillStyle = '#c94a58';
+                ctx.fillRect(this.thief.x - 1, this.thief.y - 32, 2, 6);
+                ctx.fillRect(this.thief.x - 1, this.thief.y - 25, 2, 2);
+              }
+            }
+          });
+        }
+
+        ents.sort((a, b) => a.y - b.y).forEach((e) => e.fn());
+
+        // Particles (celebratory fireworks when photo hangs!)
+        for (const p of this.particles) {
+          ctx.fillStyle = p.col;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+        }
+
+        ctx.restore();
+
+        // Blackout Darkness + Flashlight Cone + Red Alarm Pulse
+        if (!this.lightsOn) {
+          const px = Math.round(this.player.x - this.cam.x);
+          const py = Math.round(this.player.y - 10 - this.cam.y);
+          const grad = ctx.createRadialGradient(px, py, 16, px, py, 92);
+          grad.addColorStop(0, 'rgba(12, 14, 23, 0.08)');
+          grad.addColorStop(0.65, 'rgba(12, 14, 23, 0.72)');
+          grad.addColorStop(1, 'rgba(7, 8, 13, 0.94)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, this.W, this.H);
+
+          if (this.state === 'CHASE') {
+            const alarmA = (Math.sin(this.elapsed * 8) * 0.5 + 0.5) * 0.16;
+            ctx.fillStyle = `rgba(201, 74, 88, ${alarmA})`;
+            ctx.fillRect(0, 0, this.W, this.H);
+
+            // Red Pixel Directional Arrow when Thief is offscreen
+            const tsx = this.thief.x - this.cam.x;
+            const tsy = this.thief.y - this.cam.y;
+            if (tsx < 8 || tsx > this.W - 8 || tsy < 8 || tsy > this.H - 8) {
+              const ang = Math.atan2(tsy - this.H / 2, tsx - this.W / 2);
+              const ax = Math.max(14, Math.min(this.W - 14, this.W / 2 + Math.cos(ang) * (this.W / 2 - 14)));
+              const ay = Math.max(14, Math.min(this.H - 14, this.H / 2 + Math.sin(ang) * (this.H / 2 - 14)));
+              ctx.fillStyle = '#c94a58';
+              ctx.fillRect(Math.round(ax) - 3, Math.round(ay) - 3, 6, 6);
+              ctx.fillStyle = '#fffaf0';
+              ctx.fillRect(Math.round(ax) - 1, Math.round(ay) - 1, 2, 2);
+            }
+          }
+        }
+      },
+
+      // 8-BIT ANIMATION: HANGING CAPTURED PHOTO ONTO EXHIBIT #8 WALL
+      drawHangingArtAnimation(ctx) {
+        const t = this.hangTimer;
+        const targetScreenX = Math.round(15 * TILE - this.cam.x);
+        const targetScreenY = Math.round(2 * TILE - 14 - this.cam.y);
+
+        if (t < 2.35) {
+          let x, y, w, h;
+          const startW = 48, startH = 82;
+          const centerX = Math.round(this.W / 2 - startW / 2);
+          const centerY = Math.round(this.H / 2 - startH / 2 - 4);
+
+          if (t < 1.15) {
+            const p = Math.min(1, t / 0.55);
+            const ease = 1 - Math.pow(1 - p, 3);
+            w = startW; h = startH; x = centerX;
+            y = Math.round(this.H + 10 + (centerY - (this.H + 10)) * ease);
+          } else {
+            const p = Math.min(1, (t - 1.15) / 1.2);
+            const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            w = Math.round(startW + (20 - startW) * ease);
+            h = Math.round(startH + (14 - startH) * ease);
+            x = Math.round(centerX + (targetScreenX - 2 - centerX) * ease);
+            y = Math.round(centerY + (targetScreenY - centerY) * ease);
+          }
+
+          ctx.fillStyle = `rgba(12, 14, 23, ${t < 1.15 ? 0.55 : 0.55 * (1 - (t - 1.15) / 1.2)})`;
+          ctx.fillRect(0, 0, this.W, this.H);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x + 2, y + 3, w, h);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+          ctx.fillStyle = '#b88c4a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+
+          if (this.capturedPhotoCanvas) {
+            ctx.drawImage(this.capturedPhotoCanvas, x, y, w, h);
+          } else {
+            ctx.fillStyle = '#d48c99'; ctx.fillRect(x, y, w, h);
+          }
+
+          for (let i = 0; i < 6; i++) {
+            const ang = t * 4 + (Math.PI * 2 * i) / 6;
+            const sx = Math.round(x + w / 2 + Math.cos(ang) * (w * 0.65));
+            const sy = Math.round(y + h / 2 + Math.sin(ang) * (h * 0.58));
+            ctx.fillStyle = i % 2 === 0 ? '#fffaf0' : '#dbb674';
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+        } else {
+          const hx = Math.round(15.5 * TILE - this.cam.x);
+          const hy = Math.round(2.5 * TILE - this.cam.y + Math.sin(t * 6) * 2);
+          ctx.fillStyle = '#d48c99';
+          ctx.fillRect(hx - 4, hy, 3, 3); ctx.fillRect(hx + 1, hy, 3, 3);
+          ctx.fillRect(hx - 5, hy + 2, 10, 3);
+          ctx.fillRect(hx - 3, hy + 5, 6, 2);
+          ctx.fillRect(hx - 1, hy + 7, 2, 2);
+        }
+      },
+
+      // ACT 4–5: INTERROGATION ROOM & THIEF GUN COUNTDOWN + SHIN RESCUE
+      drawInterrogation(ctx) {
+        const isQuiz = this.state === 'QUIZ';
+        const floorY = isQuiz ? 78 : 112;
+        const lampY = isQuiz ? 12 : 24;
+        const chairY = isQuiz ? 64 : 98;
+        const nueaY = isQuiz ? 85 : 120;
+        const thiefBaseY = isQuiz ? 86 : 122;
+        const charScale = isQuiz ? 1.35 : 1.5;
+
+        ctx.fillStyle = '#0c0e17'; ctx.fillRect(0, 0, this.W, this.H);
+        ctx.fillStyle = '#161a26'; ctx.fillRect(0, floorY, this.W, this.H - floorY);
+        ctx.fillStyle = '#242938'; ctx.fillRect(0, floorY, this.W, 2);
+
+        const sway = Math.round(Math.sin(this.elapsed * 1.8) * 10);
+        ctx.fillStyle = '#8c8375'; ctx.fillRect(160 + Math.round(sway * 0.3), 0, 1, lampY);
+        ctx.fillStyle = '#dbb674'; ctx.fillRect(156 + Math.round(sway * 0.5), lampY, 9, 4);
+        PixelSprites.drawDitherRect(ctx, 115 + sway, lampY + 4, 90, isQuiz ? 74 : 108, 'rgba(219, 182, 116, 0.14)', 2);
+
+        // Red pulsing danger atmosphere when Thief raises gun!
+        if (this.state === 'RESCUE' && this.rescuePhase <= 1) {
+          const pulse = (Math.sin(this.elapsed * 16) * 0.5 + 0.5) * 0.24;
+          ctx.fillStyle = `rgba(201, 74, 88, ${pulse})`;
+          ctx.fillRect(0, 0, this.W, this.H);
+        }
+
+        // Wooden chair
+        ctx.fillStyle = '#473a32'; ctx.fillRect(152, chairY, 16, 22);
+        ctx.fillStyle = '#241b24'; ctx.fillRect(154, chairY + 6, 12, 16);
+
+        // Nuea tied to chair (slight nervous shiver during interrogation)
+        const shiverX = isQuiz && Math.sin(this.elapsed * 10) > 0.75 ? (Math.floor(this.elapsed * 24) % 2 ? 1 : -1) : 0;
+        PixelSprites.drawChar(ctx, 160 + shiverX, nueaY, 'heroine', {
+          tied: this.rescuePhase < 3,
+          time: this.elapsed,
+          scale: charScale
+        });
+
+        // Nervous pixel sweat drop beside Nuea during Quiz
+        if (isQuiz) {
+          const dropY = nueaY - 26 + Math.round((this.elapsed * 8) % 4);
+          ctx.fillStyle = '#78c7d4';
+          ctx.fillRect(149, dropY, 2, 3);
+          ctx.fillRect(150, dropY - 1, 1, 1);
+        }
+
+        // Thief Jack (paces & threatens Nuea during Quiz; flies off-screen when Shin kicks him!)
+        const paceX = isQuiz ? Math.round(Math.sin(this.elapsed * 2.2) * 5) : 0;
+        const tx = (isQuiz ? 202 + paceX : 216) + Math.round(this.thiefFlyX);
+        const ty = thiefBaseY + Math.round(this.thiefFlyY);
+        if (tx < this.W + 30) {
+          PixelSprites.drawChar(ctx, tx, ty, 'boss', {
+            moving: isQuiz && Math.abs(Math.cos(this.elapsed * 2.2)) > 0.3,
+            dir: 'left',
+            time: this.elapsed,
+            scale: charScale
+          });
+
+          // Threatening gesture & menacing speech bubble during Quiz
+          if (isQuiz) {
+            const jab = Math.round(Math.sin(this.elapsed * 7) * 2);
+            // Extended threatening arm pointing at Nuea
+            ctx.fillStyle = '#1d2130';
+            ctx.fillRect(tx - 15 + jab, ty - 19, 10, 3);
+            ctx.fillStyle = '#f2cfb6';
+            ctx.fillRect(tx - 17 + jab, ty - 19, 3, 2);
+
+            // Menacing 8-bit "!" threat bubble above Thief Jack
+            const bob = Math.round(Math.sin(this.elapsed * 6));
+            ctx.fillStyle = '#241219';
+            ctx.fillRect(tx - 5, ty - 42 + bob, 11, 10);
+            ctx.fillStyle = '#c94a58';
+            ctx.fillRect(tx - 4, ty - 41 + bob, 9, 8);
+            ctx.fillStyle = '#fffaf0';
+            ctx.fillRect(tx, ty - 40 + bob, 2, 4);
+            ctx.fillRect(tx, ty - 35 + bob, 2, 1);
+          }
+
+          // 8-bit Pistol raised at Nuea's head during RESCUE phase 0 & 1
+          if (this.state === 'RESCUE' && this.rescuePhase <= 1) {
+            const jitter = this.rescuePhase === 1 ? Math.round(Math.sin(this.elapsed * 40)) : 0;
+            const gx = tx - 26;
+            const gy = ty - 23 + jitter;
+            ctx.fillStyle = '#161a26'; ctx.fillRect(gx + 10, gy + 2, 14, 4);
+            ctx.fillStyle = '#242938'; ctx.fillRect(gx + 7, gy + 2, 4, 4);
+            ctx.fillStyle = '#8c8375'; ctx.fillRect(gx - 2, gy, 11, 3);
+            ctx.fillStyle = '#e6e2d8'; ctx.fillRect(gx - 2, gy, 9, 1);
+            ctx.fillStyle = '#0c0e17'; ctx.fillRect(gx + 6, gy + 3, 3, 4);
+
+            if (this.rescuePhase === 1 && Math.sin(this.elapsed * 28) > -0.2) {
+              ctx.fillStyle = 'rgba(201, 74, 88, 0.78)';
+              ctx.fillRect(168, gy + 1, Math.max(2, gx - 170), 1);
+              ctx.fillStyle = '#c94a58';
+              ctx.fillRect(167, gy, 3, 3);
+            }
+          }
+        }
+
+        // Dramatic 3-2-1 Countdown Box
+        if (this.state === 'RESCUE' && this.rescuePhase === 1) {
+          const n = Math.max(1, 3 - Math.floor(this.rescueTimer));
+          const boxShake = Math.round(Math.sin(this.elapsed * 35));
+          ctx.fillStyle = '#0c0e17'; ctx.fillRect(145 + boxShake, 38, 30, 30);
+          ctx.fillStyle = '#c94a58'; ctx.fillRect(147 + boxShake, 40, 26, 26);
+          ctx.fillStyle = '#e6e2d8';
+          ctx.font = 'bold 16px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(n), 160 + boxShake, 60);
+        }
+
+        // Hero Shin dashes in!
+        if (this.state === 'RESCUE' && this.rescuePhase >= 2) {
+          PixelSprites.drawChar(ctx, Math.round(this.heroX), 122, 'hero', { dir: 'right', time: this.elapsed, scale: 1.5 });
+        }
+
+        if (this.flashAlpha > 0) {
+          ctx.fillStyle = `rgba(219, 182, 116, ${this.flashAlpha})`;
+          ctx.fillRect(0, 0, this.W, this.H);
+        }
+      },
+
+      // ACT 6: ROMANTIC DAWN HAPPY ENDING
+      drawEnding(ctx) {
+        ctx.fillStyle = '#1b1d2e'; ctx.fillRect(0, 0, this.W, 45);
+        ctx.fillStyle = '#473445'; ctx.fillRect(0, 45, this.W, 45);
+        ctx.fillStyle = '#d48c99'; ctx.fillRect(0, 90, this.W, 30);
+        ctx.fillStyle = '#dbb674'; ctx.fillRect(0, 120, this.W, 20);
+        ctx.fillStyle = '#161a26'; ctx.fillRect(0, 140, this.W, 40);
+
+        // Twinkling dawn stars
+        for (let i = 0; i < 16; i++) {
+          if (Math.sin(this.elapsed * 3 + i) > 0) {
+            ctx.fillStyle = '#fffaf0';
+            ctx.fillRect((i * 23) % this.W, (i * 11) % 60, 1, 1);
+          }
+        }
+
+        // Shin & Nuea together
+        PixelSprites.drawChar(ctx, 148, 154, 'hero', { dir: 'right', time: this.elapsed, scale: 1.4 });
+        PixelSprites.drawChar(ctx, 172, 154, 'heroine', { dir: 'left', time: this.elapsed, scale: 1.4 });
+      },
+
+      loop(ts) {
+        const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+        this.lastTs = ts;
+        try {
+          this.update(dt);
+          this.render();
+        } catch (err) {
+          console.error(err);
+        }
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    };
+
+    window.onload = () => {
+      Game.init();
+    };
+  </script>
+</body>
+</html>
