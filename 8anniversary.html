@@ -233,6 +233,37 @@
       <div id="toastBox" class="hidden absolute top-3 right-3 z-50 px-panel-gold px-3 py-1.5 text-xs text-[#e6e2d8] pointer-events-none"></div>
 
       <!-- ==================================================================
+           8-BIT DIALOGUE OVERLAY (WITH 32x32 CHARACTER PORTRAIT)
+           ================================================================== -->
+      <div id="dialogueOverlay" onclick="Dialogue.advance()" class="hidden absolute inset-x-0 bottom-0 z-40 p-2.5 sm:p-4 cursor-pointer">
+        <div class="px-panel-gold max-w-[680px] mx-auto p-3 sm:p-3.5 flex items-start gap-3">
+          <canvas id="portraitCanvas" width="32" height="32" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 border-2 border-[#dbb674] bg-[#0c0e17] pixelated"></canvas>
+          <div class="flex-1 min-w-0 flex flex-col justify-between min-h-[56px]">
+            <div>
+              <div id="dlgSpeaker" class="font-silk text-[11px] sm:text-xs text-[#dbb674] mb-1">เหนือ</div>
+              <div id="dlgText" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed"></div>
+            </div>
+            <div class="text-right font-silk text-[9px] text-[#8c8375] mt-1.5 blink-px">กด SPACE / แตะเพื่อไปต่อ ▶</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           8-BIT PLAQUE CLOSE-UP MODAL (THE MUSE -> THE MUSEUM)
+           ================================================================== -->
+      <div id="plaqueModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#07080d]/85">
+        <div class="px-panel-gold w-full max-w-[440px] p-5 sm:p-6 text-center flex flex-col items-center gap-3.5">
+          <div class="font-silk text-[10px] tracking-widest text-[#78c7d4]">SECRET PLAQUE · ROOM 1706</div>
+          <div id="plaqueTitle" class="font-px text-lg sm:text-2xl tracking-wider text-[#dbb674] transition-all duration-500">THE MUSE</div>
+          <div id="plaqueSub" class="text-xs sm:text-sm text-[#d48c99]">หอพักเดอะมิวส์ · ห้อง 1706</div>
+          <p id="plaqueDesc" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed"></p>
+          <button id="plaqueBtn" type="button" onclick="Game.advancePlaque()" class="px-btn-gold px-5 py-2 text-xs sm:text-sm mt-1">
+            แตะป้ายสีทอง
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
            EXHIBIT MEDIA MODAL (9:16 VIDEO / GIFT PHOTO / FULLSCREEN 16:9 CAMERA)
            ================================================================== -->
       <div id="videoModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-[#07080d]/85">
@@ -301,28 +332,6 @@
 
           <!-- Right Info & Controls Panel (Hidden in Fullscreen Camera Mode) -->
           <div id="mediaInfoPanel" class="flex-1 min-w-0 flex flex-col justify-between gap-3">
-
-              <div class="bg-[#0c0e17]/88 border border-[#dbb674] py-1 px-1.5 text-center">
-                <div class="text-[11px] font-medium text-[#dbb674]">สุขสันต์วันครบรอบ</div>
-                <div class="font-silk text-[8px] text-[#d48c99]">8TH ANNIVERSARY</div>
-              </div>
-            </div>
-
-            <!-- Shutter Flash -->
-            <div id="camFlash" class="hidden absolute inset-0 z-30 bg-[#fffaf0] pointer-events-none transition-opacity duration-300"></div>
-
-            <!-- Camera Fallback Error Box -->
-            <div id="cameraErrorBox" class="hidden absolute inset-0 z-30 bg-[#0c0e17]/95 p-3 flex flex-col items-center justify-center text-center gap-2">
-              <div class="font-silk text-[10px] text-[#d48c99]">CAMERA UNAVAILABLE</div>
-              <p class="text-[11px] text-[#cfc8b8] leading-snug">ไม่สามารถเปิดกล้องได้ ใช้โหมดถ่ายภาพคู่ 8-Bit แทนได้นะ!</p>
-              <button type="button" onclick="VideoPlayer.startFallbackCamera()" class="px-btn-gold px-2.5 py-1 text-[11px]">
-                ใช้ภาพ 8-Bit แทน
-              </button>
-            </div>
-          </div>
-
-          <!-- Right Info & Controls Panel -->
-          <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span id="artIndexBadge" class="font-silk text-[10px] text-[#78c7d4]">EXHIBIT 01 / 08</span>
