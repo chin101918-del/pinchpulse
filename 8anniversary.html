@@ -233,48 +233,13 @@
       <div id="toastBox" class="hidden absolute top-3 right-3 z-50 px-panel-gold px-3 py-1.5 text-xs text-[#e6e2d8] pointer-events-none"></div>
 
       <!-- ==================================================================
-           DIALOGUE OVERLAY (32x32 PIXEL PORTRAIT + TYPEWRITER)
-           ================================================================== -->
-      <div id="dialogueOverlay" onclick="Dialogue.advance()" class="hidden absolute inset-x-0 bottom-0 z-40 p-2.5 sm:p-4 cursor-pointer">
-        <div class="px-panel-gold w-full max-w-[680px] mx-auto p-3 sm:p-4 flex items-start gap-3">
-          <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-[#0c0e17] border-2 border-[#dbb674] p-0.5">
-            <canvas id="portraitCanvas" width="32" height="32" class="w-full h-full pixelated block"></canvas>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span id="dlgSpeaker" class="font-silk text-xs sm:text-sm text-[#dbb674]">เหนือ</span>
-              <span class="font-silk text-[9px] text-[#8c8375] blink-px">SPACE / CLICK ▼</span>
-            </div>
-            <p id="dlgText" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed min-h-[2.6rem]"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================================================================
-           8-BIT PLAQUE CLOSE-UP MODAL (THE MUSE -> THE MUSEUM)
-           ================================================================== -->
-      <div id="plaqueModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#07080d]/75">
-        <div class="px-panel-gold w-full max-w-[440px] p-5 sm:p-6 text-center flex flex-col items-center gap-3.5">
-          <div class="font-silk text-[10px] tracking-widest text-[#8c8375]">SECRET PLAQUE · ROOM 1706</div>
-          <div class="w-full py-4 px-3 bg-[#0c0e17] border-2 border-[#dbb674]">
-            <div id="plaqueTitle" class="font-px text-lg sm:text-2xl tracking-wider text-[#dbb674] transition-all duration-500">THE MUSE</div>
-            <div id="plaqueSub" class="text-[11px] sm:text-xs text-[#cfc8b8] mt-2">หอพักเดอะมิวส์ · ห้อง 1706</div>
-          </div>
-          <p id="plaqueDesc" class="text-xs sm:text-sm text-[#e6e2d8] leading-relaxed"></p>
-          <button id="plaqueBtn" type="button" onclick="Game.advancePlaque()" class="px-btn-gold px-5 py-2 text-xs sm:text-sm mt-1">
-            แตะป้ายสีทอง
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================================================================
-           EXHIBIT MEDIA MODAL (9:16 VIDEO / GIFT PHOTO / 8-BIT CAMERA)
+           EXHIBIT MEDIA MODAL (9:16 VIDEO / GIFT PHOTO / FULLSCREEN 16:9 CAMERA)
            ================================================================== -->
       <div id="videoModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-[#07080d]/85">
-        <div class="px-panel-gold w-full max-w-[640px] max-h-full p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4 overflow-y-auto">
+        <div id="videoModalBox" class="px-panel-gold w-full max-w-[640px] max-h-full p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4 overflow-y-auto">
 
-          <!-- 9:16 Media Stage -->
-          <div class="relative w-[170px] sm:w-[205px] aspect-[9/16] shrink-0 bg-[#07080d] border-2 border-[#dbb674] overflow-hidden flex items-center justify-center">
+          <!-- Media Stage (9:16 for Clips/Photo, Fullscreen 16:9 Landscape for Camera) -->
+          <div id="mediaStageBox" class="relative w-[170px] sm:w-[205px] aspect-[9/16] shrink-0 bg-[#07080d] border-2 border-[#dbb674] overflow-hidden flex items-center justify-center">
             <video id="artRealVideo" class="hidden w-full h-full object-cover" playsinline controls></video>
             <img id="artRealImage" class="hidden w-full h-full object-cover" alt="Anniversary Exhibit" />
             <canvas id="artProcCanvas" width="90" height="160" class="w-full h-full object-cover pixelated block"></canvas>
@@ -289,18 +254,53 @@
               <span class="font-silk text-xs text-[#dbb674] px-2.5 py-1 bg-[#0c0e17] border border-[#dbb674]">PAUSED</span>
             </div>
 
-            <!-- 8-Bit Camera Frame & 3-2-1 Countdown Overlay -->
-            <div id="cameraOverlayFrame" class="hidden absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-2">
-              <div class="flex items-center justify-between">
-                <span class="font-silk text-[8px] bg-[#0c0e17]/85 text-[#dbb674] px-1.5 py-0.5 border border-[#dbb674]">8-BIT CAM</span>
-                <span id="camBadgeRight" class="font-silk text-[8px] bg-[#c94a58] text-[#fffaf0] px-1.5 py-0.5 blink-px">REC</span>
+            <!-- Fullscreen Landscape 8-Bit Camera Frame & 3-2-1 Countdown Overlay -->
+            <div id="cameraOverlayFrame" class="hidden absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-silk text-[9px] sm:text-[10px] bg-[#0c0e17]/85 text-[#dbb674] px-2 py-0.5 border border-[#dbb674]">8-BIT CAM · THE MASTERPIECE</span>
+                <span id="camBadgeRight" class="font-silk text-[9px] sm:text-[10px] bg-[#c94a58] text-[#fffaf0] px-2 py-0.5 blink-px">REC</span>
               </div>
 
               <div id="camCountdownWrap" class="hidden flex items-center justify-center">
-                <div class="w-14 h-14 bg-[#0c0e17]/80 border-2 border-[#dbb674] flex items-center justify-center">
-                  <span id="camCountdownText" class="font-px text-2xl text-[#dbb674]">3</span>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-[#0c0e17]/80 border-2 border-[#dbb674] flex items-center justify-center">
+                  <span id="camCountdownText" class="font-px text-3xl sm:text-4xl text-[#dbb674]">3</span>
                 </div>
               </div>
+
+              <div class="pointer-events-auto flex flex-col sm:flex-row items-center justify-between gap-2 bg-[#0c0e17]/90 border-2 border-[#dbb674] py-2 px-3">
+                <div class="text-center sm:text-left">
+                  <div class="text-xs sm:text-sm font-medium text-[#dbb674]">สุขสันต์วันครบรอบ</div>
+                  <div class="font-silk text-[9px] text-[#d48c99]">8TH ANNIVERSARY · 16:9 LANDSCAPE</div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                  <button id="btnFlipCamera" type="button" onclick="VideoPlayer.toggleFlipCamera()" class="px-btn px-2.5 py-1 text-[11px]">
+                    กลับด้าน (FLIP)
+                  </button>
+                  <button id="btnCamRetake" type="button" onclick="VideoPlayer.retakeCameraPhoto()" class="hidden px-btn px-2.5 py-1 text-[11px]">
+                    ถ่ายใหม่ (3-2-1)
+                  </button>
+                  <button id="btnCamHang" type="button" onclick="VideoPlayer.close()" class="px-btn-gold px-3.5 py-1 text-xs">
+                    กำลังถ่ายภาพ...
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shutter Flash -->
+            <div id="camFlash" class="hidden absolute inset-0 z-30 bg-[#fffaf0] pointer-events-none transition-opacity duration-300"></div>
+
+            <!-- Camera Fallback Error Box -->
+            <div id="cameraErrorBox" class="hidden absolute inset-0 z-30 bg-[#0c0e17]/95 p-4 flex flex-col items-center justify-center text-center gap-2.5">
+              <div class="font-silk text-xs text-[#d48c99]">CAMERA UNAVAILABLE</div>
+              <p class="text-xs text-[#cfc8b8] leading-snug max-w-[300px]">ไม่สามารถเปิดกล้องได้ ใช้โหมดถ่ายภาพคู่ 8-Bit แนวนอนแทนได้นะ!</p>
+              <button type="button" onclick="VideoPlayer.startFallbackCamera()" class="px-btn-gold px-3.5 py-1.5 text-xs">
+                ใช้ภาพ 8-Bit แทน
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Info & Controls Panel (Hidden in Fullscreen Camera Mode) -->
+          <div id="mediaInfoPanel" class="flex-1 min-w-0 flex flex-col justify-between gap-3">
 
               <div class="bg-[#0c0e17]/88 border border-[#dbb674] py-1 px-1.5 text-center">
                 <div class="text-[11px] font-medium text-[#dbb674]">สุขสันต์วันครบรอบ</div>
@@ -1169,8 +1169,54 @@
       cameraStream: null,
       camMode: 'idle', // 'idle' | 'counting' | 'captured'
       camUsingFallback: false,
+      camMirrored: false, // Flipped horizontally from previous mirror default
       camCountdown: 0,
       camLastInt: 4,
+
+      setCameraFullscreenLayout(on) {
+        const modal = document.getElementById('videoModal');
+        const box = document.getElementById('videoModalBox');
+        const stage = document.getElementById('mediaStageBox');
+        const info = document.getElementById('mediaInfoPanel');
+        const c = document.getElementById('artProcCanvas');
+
+        if (on) {
+          modal.className = 'absolute inset-0 z-40 flex items-center justify-center p-0 bg-[#07080d]';
+          box.className = 'w-full h-full max-w-none max-h-none p-0 flex flex-col items-stretch justify-center overflow-hidden';
+          stage.className = 'relative w-full h-full flex-1 bg-[#07080d] border-2 border-[#dbb674] overflow-hidden flex items-center justify-center';
+          info.classList.add('hidden');
+          c.width = 160;
+          c.height = 90;
+        } else {
+          modal.className = 'hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-[#07080d]/85';
+          box.className = 'px-panel-gold w-full max-w-[640px] max-h-full p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4 overflow-y-auto';
+          stage.className = 'relative w-[170px] sm:w-[205px] aspect-[9/16] shrink-0 bg-[#07080d] border-2 border-[#dbb674] overflow-hidden flex items-center justify-center';
+          info.classList.remove('hidden');
+          c.width = 90;
+          c.height = 160;
+        }
+      },
+
+      toggleFlipCamera() {
+        this.camMirrored = !this.camMirrored;
+        AudioEngine.interact();
+        // If already captured, flip the captured photo immediately too
+        if (this.camMode === 'captured') {
+          const c = document.getElementById('artProcCanvas');
+          const tmp = document.createElement('canvas');
+          tmp.width = c.width; tmp.height = c.height;
+          const tctx = tmp.getContext('2d');
+          tctx.imageSmoothingEnabled = false;
+          tctx.translate(c.width, 0);
+          tctx.scale(-1, 1);
+          tctx.drawImage(c, 0, 0);
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(tmp, 0, 0);
+          Game.capturedPhotoCanvas = tmp;
+        }
+      },
 
       updateLoadedBadge() {
         const count = Object.keys(this.customUrls).length;
@@ -1244,6 +1290,7 @@
         retakeBtn.classList.add('hidden');
         closeBtn.textContent = 'ชมเสร็จแล้ว';
 
+        this.setCameraFullscreenLayout(art.mediaType === 'camera');
         setOverlay('videoModal', true);
         AudioEngine.playBGM(art.id >= 7 ? 'romance' : 'video_ambient');
 
@@ -1327,7 +1374,9 @@
         document.getElementById('cameraErrorBox').classList.add('hidden');
         document.getElementById('camCountdownWrap').classList.add('hidden');
         document.getElementById('btnRetakePhoto').classList.add('hidden');
+        document.getElementById('btnCamRetake').classList.add('hidden');
         document.getElementById('btnCloseVideoModal').textContent = 'ชมเสร็จแล้ว';
+        document.getElementById('btnCamHang').textContent = 'กำลังถ่ายภาพ...';
       },
 
       beginCameraCountdown() {
@@ -1339,7 +1388,9 @@
         document.getElementById('camBadgeRight').textContent = 'REC';
         document.getElementById('camBadgeRight').classList.add('blink-px');
         document.getElementById('btnRetakePhoto').classList.add('hidden');
+        document.getElementById('btnCamRetake').classList.add('hidden');
         document.getElementById('btnCloseVideoModal').textContent = 'กำลังถ่ายภาพ...';
+        document.getElementById('btnCamHang').textContent = 'กำลังถ่ายภาพ...';
       },
 
       retakeCameraPhoto() {
@@ -1381,7 +1432,10 @@
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             throw new Error('No camera API');
           }
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
           this.cameraStream = stream;
           v.srcObject = stream;
           await v.play();
@@ -1393,7 +1447,7 @@
       },
 
       draw8BitCameraDecoration(ctx, W, H, t) {
-        // Gold pixel inner border & corner ornaments
+        // Gold pixel inner border & corner ornaments (adapted for 16:9 landscape)
         ctx.fillStyle = '#dbb674';
         ctx.fillRect(2, 2, W - 4, 1);
         ctx.fillRect(2, H - 3, W - 4, 1);
@@ -1416,12 +1470,12 @@
         };
         const bob1 = Math.round(Math.sin(t * 4) * 2);
         const bob2 = Math.round(Math.cos(t * 3.5) * 2);
-        drawMiniHeart(6, 26 + bob1, '#d48c99');
-        drawMiniHeart(W - 11, 34 + bob2, '#d48c99');
-        drawMiniHeart(7, H - 44 + bob2, '#dbb674');
-        drawMiniHeart(W - 12, H - 48 + bob1, '#78c7d4');
+        drawMiniHeart(8, 16 + bob1, '#d48c99');
+        drawMiniHeart(W - 13, 16 + bob2, '#d48c99');
+        drawMiniHeart(9, H - 28 + bob2, '#dbb674');
+        drawMiniHeart(W - 14, H - 28 + bob1, '#78c7d4');
 
-        const sparks = [[14, 18], [W - 16, 22], [10, 82], [W - 12, 92], [18, H - 36], [W - 18, H - 34]];
+        const sparks = [[20, 14], [W - 22, 15], [14, 46], [W - 15, 48], [24, H - 22], [W - 24, H - 22]];
         sparks.forEach(([sx, sy], idx) => {
           if (Math.sin(t * 6 + idx * 1.7) > 0.1) {
             ctx.fillStyle = idx % 2 === 0 ? '#fffaf0' : '#dbb674';
@@ -1446,7 +1500,9 @@
         document.getElementById('camBadgeRight').textContent = 'SAVED';
         document.getElementById('camBadgeRight').classList.remove('blink-px');
         document.getElementById('btnRetakePhoto').classList.remove('hidden');
+        document.getElementById('btnCamRetake').classList.remove('hidden');
         document.getElementById('btnCloseVideoModal').textContent = 'แขวนภาพบนพิพิธภัณฑ์';
+        document.getElementById('btnCamHang').textContent = 'แขวนภาพบนพิพิธภัณฑ์';
 
         const flash = document.getElementById('camFlash');
         flash.classList.remove('hidden');
@@ -1477,8 +1533,10 @@
             else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
 
             ctx.save();
-            ctx.translate(W, 0);
-            ctx.scale(-1, 1);
+            if (this.camMirrored) {
+              ctx.translate(W, 0);
+              ctx.scale(-1, 1);
+            }
             ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
             ctx.restore();
 
@@ -1498,12 +1556,15 @@
             } catch (e) {}
           }
         } else {
-          ctx.fillStyle = '#1b1d2e'; ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = '#473445'; ctx.fillRect(0, 40, W, 45);
-          ctx.fillStyle = '#dbb674'; ctx.fillRect(0, 85, W, 25);
-          ctx.fillStyle = '#161a26'; ctx.fillRect(0, 110, W, 50);
-          PixelSprites.drawChar(ctx, 33, 126, 'hero', { dir: 'right', time: this.procTime, scale: 1.8 });
-          PixelSprites.drawChar(ctx, 57, 126, 'heroine', { dir: 'left', time: this.procTime, scale: 1.8 });
+          // Landscape 16:9 Fallback 8-Bit Couple Portrait
+          ctx.fillStyle = '#1b1d2e'; ctx.fillRect(0, 0, W, 24);
+          ctx.fillStyle = '#473445'; ctx.fillRect(0, 24, W, 22);
+          ctx.fillStyle = '#dbb674'; ctx.fillRect(0, 46, W, 14);
+          ctx.fillStyle = '#161a26'; ctx.fillRect(0, 60, W, H - 60);
+          const leftX = this.camMirrored ? Math.round(W / 2 + 14) : Math.round(W / 2 - 14);
+          const rightX = this.camMirrored ? Math.round(W / 2 - 14) : Math.round(W / 2 + 14);
+          PixelSprites.drawChar(ctx, leftX, 74, 'hero', { dir: this.camMirrored ? 'left' : 'right', time: this.procTime, scale: 1.5 });
+          PixelSprites.drawChar(ctx, rightX, 74, 'heroine', { dir: this.camMirrored ? 'right' : 'left', time: this.procTime, scale: 1.5 });
         }
 
         this.draw8BitCameraDecoration(ctx, W, H, this.procTime);
@@ -1636,6 +1697,7 @@
         v.removeAttribute('src');
         v.load();
         document.getElementById('artRealImage').classList.add('hidden');
+        this.setCameraFullscreenLayout(false);
         setOverlay('videoModal', false);
         Game.onArtworkViewed(id);
       }
@@ -2759,7 +2821,7 @@
         }
       },
 
-      // 8-BIT ANIMATION: HANGING CAPTURED PHOTO ONTO EXHIBIT #8 WALL
+      // 8-BIT ANIMATION: HANGING CAPTURED LANDSCAPE PHOTO ONTO EXHIBIT #8 WALL
       drawHangingArtAnimation(ctx) {
         const t = this.hangTimer;
         const targetScreenX = Math.round(15 * TILE - this.cam.x);
@@ -2767,7 +2829,7 @@
 
         if (t < 2.35) {
           let x, y, w, h;
-          const startW = 48, startH = 82;
+          const startW = 128, startH = 72; // 16:9 Landscape frame matching fullscreen camera
           const centerX = Math.round(this.W / 2 - startW / 2);
           const centerY = Math.round(this.H / 2 - startH / 2 - 4);
 
